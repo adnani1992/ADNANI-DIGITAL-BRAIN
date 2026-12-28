@@ -1,0 +1,83 @@
+# ADNANI DIGITAL BRAIN
+
+A Persian-first, modular digital assistant platform. This repository is independent from ADNANI FUTURES AI and ADNANI VPN.
+
+## Current implementation
+
+- Cloudflare Worker API with a mobile-first Persian RTL interface.
+- D1 persistence for conversations, messages, memories, and task records.
+- Bearer-token protection for private API routes.
+- OpenAI-compatible model gateway with configurable provider URL/model; optional Workers AI adapter.
+- Specialist agent profiles with explicit roles and prompts.
+- Health, model, and agent discovery endpoints.
+- GitHub Actions checks with Node's built-in test runner.
+
+## Architecture
+
+```text
+Mobile browser
+   | same-origin HTTPS
+Cloudflare Worker
+   |-- static Persian UI
+   |-- authenticated JSON API
+   |-- model router -> configured model provider
+   |-- D1 -> conversations / messages / memories / tasks
+```
+
+Heavy image/video/audio generation is intentionally separated into provider adapters and asynchronous workers in later phases. The first release does not pretend that those workloads run on the free Worker CPU.
+
+## Local checks
+
+Requires Node.js 22 or later.
+
+```bash
+npm test
+npm run check
+```
+
+## Cloudflare resources
+
+The production database is a dedicated D1 database named `adnani-digital-brain-db` in the EU jurisdiction. Its ID is stored in the deployment notes, not as a credential.
+
+Worker name: `adnani-digital-brain`
+
+Required Worker binding:
+- `DB`: D1 database `adnani-digital-brain-db`
+
+Required secrets:
+- `APP_ACCESS_TOKEN`: a long random access token for the private API.
+- `MODEL_API_KEY`: API key for the selected OpenAI-compatible model provider (only needed for model responses).
+
+Optional non-secret variables:
+- `MODEL_BASE_URL`: provider API base URL, default `https://api.openai.com/v1`.
+- `MODEL_NAME`: model identifier, default `gpt-4o-mini`.
+- `MODEL_PROVIDER`: `openai-compatible` (default) or `workers-ai`.
+- `WORKERS_AI_MODEL`: Workers AI model identifier when that binding is configured.
+
+Never commit credentials. The public repository contains source code only.
+
+## Security model
+
+- API routes that read or mutate user data require a bearer token.
+- The token is held in the browser tab memory and is not written to local storage.
+- Health, model metadata, and public agent descriptions do not expose secrets or user data.
+- The model router sends conversation content only to the provider configured by the operator.
+- Code execution, shell access, external tool actions, and autonomous infrastructure changes are not enabled in this baseline.
+- Provider calls have a timeout and bounded input size.
+
+## API
+
+- `GET /api/health`
+- `GET /api/models`
+- `GET /api/agents`
+- `POST /api/chat`
+- `GET /api/memory`
+- `POST /api/memory`
+- `GET /api/memory/search?q=...`
+- `DELETE /api/memory/:id`
+
+Authenticated endpoints expect `Authorization: Bearer <APP_ACCESS_TOKEN>`.
+
+## Deployment status
+
+Source and database schema are the first delivery milestone. A deployed URL is only considered live after the Worker upload, binding verification, secret configuration, and HTTP smoke tests all succeed. Free-tier quotas and third-party model API pricing are controlled by their respective providers.
