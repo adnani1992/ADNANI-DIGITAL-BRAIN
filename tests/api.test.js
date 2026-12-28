@@ -153,7 +153,7 @@ test("image generation requires auth and returns a FLUX data URI", async () => {
   const db = { prepare() { return { bind() { return { first: async () => null }; } }; } };
   const env = {
     APP_ACCESS_TOKEN: "image-token",
-    DB,
+    DB: db,
     AI: { run: async (model, input) => {
       assert.equal(model, "@cf/black-forest-labs/flux-1-schnell");
       assert.equal(input.steps, 4);
