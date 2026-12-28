@@ -97,7 +97,7 @@ async function authOk(request, env, db) {
 }
 function requireDb(env) { if (!env.DB) throw new Error("اتصال پایگاه داده تنظیم نشده است."); return env.DB; }
 async function retrieveRelevantMemories(db, message) {
-  const terms = [...new Set((message.toLowerCase().match(/[\\p{L}\\p{N}]{3,}/gu) || []))].slice(0, 4);
+  const terms = [...new Set((message.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || []))].slice(0, 4);
   if (!terms.length) return [];
   const batches = await Promise.all(terms.map(term => db.prepare("SELECT content FROM memories WHERE content LIKE ? ORDER BY created_at DESC LIMIT 3").bind("%" + term + "%").all()));
   return [...new Set(batches.flatMap(batch => batch.results || []).map(row => row.content).filter(Boolean))].slice(0, 5);
