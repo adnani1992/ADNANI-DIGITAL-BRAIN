@@ -237,3 +237,34 @@ test("chat rate limit rejects excess requests before calling the model", async (
   assert.equal(modelCalls, 0);
   assert.equal(res.headers.get("retry-after"), "60");
 });
+
+
+test("data export requires authentication", async () => {
+  const res = await handleRequest(req("/api/export"), { APP_ACCESS_TOKEN: "export-token", DB: { prepare() { return { bind() { return { first: async () => null }; } }; } } });
+  assert.equal(res.status, 401);
+});
+
+test("authenticated data export returns bounded conversations, messages, and memories", async () => {
+  const db = {
+    prepare(sql) {
+      return {
+        all: async () => {
+          if (sql.includes("FROM conversations")) return { results: [{ id: "c1", title: "گفتگو" }] };
+          if (sql.includes("FROM messages")) return { results: [{ id: "m1", conversation_id: "c1", role: "user", content: "سلام" }] };
+          if (sql.includes("FROM memories")) return { results: [{ id: "r1", category: "general", content: "یادداشت" }] };
+          return { results: [] };
+        },
+        bind() { return { first: async () => null }; }
+      };
+    }
+  };
+  const res = await handleRequest(req("/api/export", { headers: { Authorization: "Bearer export-token" } }), { APP_ACCESS_TOKEN: "export-token", DB: db });
+  const data = await res.json();
+  assert.equal(res.status, 200);
+  assert.equal(data.format, "adnani-digital-brain-export");
+  assert.equal(data.conversations.length, 1);
+  assert.equal(data.messages.length, 1);
+  assert.equal(data.memories.length, 1);
+  assert.deepEqual(data.truncated, { conversations: false, messages: false, memories: false });
+  assert.match(res.headers.get("content-disposition"), /attachment/);
+});
