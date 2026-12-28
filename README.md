@@ -76,6 +76,7 @@ Never commit credentials. The public repository contains source code only.
 - `GET /api/health`
 - `GET /api/models`
 - `GET /api/agents`
+- `GET /api/auth/check` (authenticated)
 - `POST /api/chat`
 - `GET /api/conversations`
 - `GET /api/conversations/:id`
