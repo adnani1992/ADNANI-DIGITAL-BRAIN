@@ -21,8 +21,8 @@ test("passwords and session tokens are never stored in plaintext", () => {
 
 test("owner credential changes are restricted to the owner identity", () => {
   assert.equal((source.match(/if \(!user\.isOwner\)/g) || []).length, 2);
-  assert.ok(source.includes("کلید اصلی سرویس را تغییر دهید."));
-  assert.ok(source.includes("کلید اصلی سرویس را تعویض کنید."));
+  assert.ok(source.includes("می‌تواند کلید اصلی سرویس را تغییر دهد."));
+  assert.ok(source.includes("می‌تواند کلید اصلی سرویس را تعویض کند."));
 });
 
 test("conversation and memory reads are scoped to the authenticated user", () => {
