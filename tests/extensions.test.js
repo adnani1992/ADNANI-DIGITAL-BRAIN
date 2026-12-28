@@ -38,3 +38,12 @@ test("web search has a hashed-IP abuse guard before external fetch",()=>{
 test("registration and login sessions use the same sortable ISO timestamp format",()=>{
  assert.match(index,/strftime\('%Y-%m-%dT%H:%M:%fZ','now','\+30 days'\)/);
 });
+
+test("admin invitation list never exposes invite hashes and supports revocation",()=>{
+ assert.match(index,/GET" && path === "\/api\/admin\/invites"/);
+ assert.match(index,/SELECT id,max_uses,uses,expires_at,revoked_at,created_at FROM invite_codes/);
+ assert.doesNotMatch(index,/SELECT .*token_hash.*FROM invite_codes ORDER BY/);
+ assert.match(index,/UPDATE invite_codes SET revoked_at=.*WHERE id=\? AND revoked_at IS NULL/);
+ assert.match(index,/inviteRevokeMatch=path\.match\(\/\^\\\/api\\\/admin\\\/invites/);
+ assert.match(index,/async function loadAdminInvites\(/);
+});
