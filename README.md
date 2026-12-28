@@ -4,7 +4,7 @@ A Persian-first, modular digital assistant platform. This repository is independ
 
 ## Current implementation
 
-- Cloudflare Worker API with a mobile-first Persian RTL interface.
+- Cloudflare Worker API with a mobile-first Persian RTL interface, larger accessible typography, high-visibility focus and generous touch targets.
 - D1 persistence for conversations, messages, memories, per-user text documents, project tasks, hashed access-token rotation metadata, and hashed-IP rate-limit counters.
 - Invite-based multi-user accounts with independent bearer sessions and server-enforced data ownership.
 - Admin-issued, hashed, expiring invitation codes with listing and revocation; account suspension revokes active sessions.
@@ -77,6 +77,7 @@ Never commit credentials. The public repository contains source code only.
 - Each conversation and memory record is scoped to its owner in SQL queries. Existing records migrate to the owner account.
 - Invite codes are random, hashed at rest, expire, and have bounded uses. Registration is closed without a valid invite.
 - User passwords use PBKDF2-SHA-256 with a per-user random salt; raw passwords are never stored.
+- Private workspace content is cleared from the page on logout and when switching accounts.
 - Sessions expire after 30 days; suspending a user revokes all their sessions.
 - Only the owner credential can rotate or change the global owner key. Regular users cannot alter global credentials.
 - The token is held in browser-tab memory and is not written to local storage. A user can rotate it in the UI; after rotation only a SHA-256 digest is stored in D1 and the previous token is rejected.
