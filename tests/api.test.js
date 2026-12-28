@@ -167,6 +167,8 @@ test("user-selected access key requires confirmation, stores only a digest, and 
   const headers = { Authorization: "Bearer old-user-key", "Content-Type": "application/json" };
   const weak = await handleRequest(req("/api/auth/change", { method: "POST", headers, body: JSON.stringify({ newToken: "short", confirmToken: "short" }) }), env);
   assert.equal(weak.status, 400);
+  const whitespace = await handleRequest(req("/api/auth/change", { method: "POST", headers, body: JSON.stringify({ newToken: "custom key with space", confirmToken: "custom key with space" }) }), env);
+  assert.equal(whitespace.status, 400);
   const mismatch = await handleRequest(req("/api/auth/change", { method: "POST", headers, body: JSON.stringify({ newToken: "a-secure-custom-key-123", confirmToken: "different-custom-key" }) }), env);
   assert.equal(mismatch.status, 400);
   const changed = await handleRequest(req("/api/auth/change", { method: "POST", headers, body: JSON.stringify({ newToken: "my-own-secure-key-123456", confirmToken: "my-own-secure-key-123456" }) }), env);
