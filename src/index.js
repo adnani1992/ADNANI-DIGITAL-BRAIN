@@ -220,12 +220,30 @@ async function handleApi(request, env) {
   if (request.method === "POST" && path === "/api/image") {
     let body; try { body = await readJson(request); } catch (e) { return json({ error: e.message || "JSON نامعتبر است." }, 400); }
     const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
+    const style = typeof body.style === "string" ? body.style.trim().slice(0,80) : "";
     if (!prompt || prompt.length > 1800) return json({ error: "توضیح تصویر باید بین ۱ تا ۱۸۰۰ نویسه باشد." }, 400);
     if (!env.AI) return json({ error: "اتصال Workers AI تنظیم نشده است." }, 503);
     try {
-      const result = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt, steps: 4 });
+      let enhancedPrompt = prompt;
+      let promptEnhanced = false;
+      try {
+        const optimized = await env.AI.run(env.WORKERS_AI_MODEL || "@cf/zai-org/glm-4.7-flash", {
+          messages: [
+            { role: "system", content: "You are a professional visual prompt engineer for FLUX. Convert the user's request into one precise, richly detailed image-generation prompt in English. Preserve every requested subject, count, relationship, action, object, composition, and any exact visible text. Do not invent extra subjects or change the intent. Specify framing, camera perspective, lighting, materials, color palette, atmosphere, and visual style only where they support the request. If the user specifies a style, honor it. Output only the final prompt, no explanation, no quotation marks, maximum 1900 characters." },
+            { role: "user", content: prompt + (style ? "\\nRequested visual style: " + style : "") }
+          ],
+          max_tokens: 560,
+          temperature: 0.2
+        });
+        const candidate = optimized?.choices?.[0]?.message?.content || optimized?.response || optimized?.result?.response;
+        if (typeof candidate === "string" && candidate.trim() && candidate.length <= 2048) {
+          enhancedPrompt = candidate.trim();
+          promptEnhanced = true;
+        }
+      } catch {}
+      const result = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt: enhancedPrompt.slice(0,2048), steps: 8 });
       if (typeof result?.image !== "string" || result.image.length > 12000000) return json({ error: "مدل تصویر پاسخ معتبر یا با اندازه مجاز برنگرداند." }, 502);
-      return json({ dataUri: "data:image/jpeg;charset=utf-8;base64," + result.image, model: "@cf/black-forest-labs/flux-1-schnell" });
+      return json({ dataUri: "data:image/jpeg;charset=utf-8;base64," + result.image, model: "@cf/black-forest-labs/flux-1-schnell", promptEnhanced, enhancedPrompt });
     } catch { return json({ error: "تولید تصویر ناموفق بود یا سهمیه روزانه مدل تمام شده است." }, 502); }
   }
   if (request.method === "POST" && path === "/api/auth/change") {
