@@ -30,6 +30,20 @@ label{font-size:13px;color:var(--muted);display:block;margin-bottom:8px}#chat{he
 .muted{color:var(--muted);font-size:12px;line-height:1.8}.composer{display:grid;gap:9px}.composer textarea{width:100%;resize:vertical;min-height:74px;line-height:1.8}
 #notice{color:var(--muted);font-size:12px;min-height:20px}.memory-list{display:grid;gap:8px}.memory{padding:10px;border:1px solid var(--line);border-radius:10px;font-size:13px;line-height:1.8}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:0 12px 22px}@media(min-width:700px){main{padding:24px}.msg{max-width:82%}}
+/* Accessibility: larger type, generous touch targets and visible keyboard focus. */
+body{font-size:16px;line-height:1.7}
+.brand{font-size:20px}.sub{font-size:14px}.status{font-size:14px}
+.panel{padding:16px}
+input,select,textarea,button{font-size:16px;min-height:50px}
+button{padding:13px 16px}
+label{font-size:15px}
+.msg{font-size:16px;line-height:2}
+.muted{font-size:14px;line-height:1.9}
+.memory{font-size:15px;line-height:1.9;padding:12px}
+#notice{font-size:14px;line-height:1.8}
+footer{font-size:13px}
+:focus-visible{outline:3px solid #f6d365;outline-offset:3px}
+@media(max-width:520px){header{align-items:flex-start;flex-direction:column}.row>button{min-height:52px}.panel{padding:16px}}
 </style></head>
 <body>
 <header><div><div class="brand">🧠 ADNANI DIGITAL BRAIN</div><div class="sub">مغز دیجیتال چندعاملی، فارسی و توسعه‌پذیر</div></div><div class="status" id="status">در حال بررسی...</div></header>
