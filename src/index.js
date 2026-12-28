@@ -88,7 +88,7 @@ async function runModel(messages, env) {
     return { text, model };
   }
   if (!env.MODEL_API_KEY) throw new Error("کلید مدل تنظیم نشده است. ابتدا MODEL_API_KEY را در Secrets قرار دهید.");
-  const base = (env.MODEL_BASE_URL || "https://api.openai.com/v1").replace(/\\/+$/, "");
+  const base = (env.MODEL_BASE_URL || "https://api.openai.com/v1").replace(/\/+$/, "");
   const model = env.MODEL_NAME || "gpt-4o-mini";
   const response = await fetch(base + "/chat/completions", {
     method: "POST",
@@ -147,7 +147,7 @@ async function handleApi(request, env) {
     await db.prepare("INSERT INTO memories (id,category,content) VALUES (?,?,?)").bind(memoryId, category || "general", content).run();
     return json({ id: memoryId, saved: true }, 201);
   }
-  const memoryDelete = path.match(/^\\/api\\/memory\\/([0-9a-f-]{36})$/i);
+  const memoryDelete = path.match(/^\/api\/memory\/([0-9a-f-]{36})$/i);
   if (request.method === "DELETE" && memoryDelete) {
     await db.prepare("DELETE FROM memories WHERE id = ?").bind(memoryDelete[1]).run();
     return json({ deleted: true });
