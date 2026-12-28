@@ -36,9 +36,10 @@ export async function handleExtensions(request,env,user,userId,db){
  }
  if(path==="/api/documents"&&method==="POST"){
   let body;try{body=await readBody(request,60000)}catch(e){return json({error:e.message||"درخواست نامعتبر است."},400)}
-  const name=safeText(body.name,120),content=safeText(body.content,50000),mime=safeText(body.mimeType,80)||"text/plain";
-  if(!name||!content)return json({error:"نام و متن سند الزامی است."},400);
-  if(!/^(text\/(plain|markdown|csv)|application\/(json|xml))$/i.test(mime))return json({error:"فعلاً فقط متن، Markdown، CSV، JSON و XML پشتیبانی می‌شوند. PDF و Word هنوز پردازش نمی‌شوند."},415);
+  const name=safeText(body.name,120),content=typeof body.content==="string"?body.content:"",mime=safeText(body.mimeType,80)||"text/plain";
+  if(!name||!content.trim())return json({error:"نام و متن سند الزامی است."},400);
+  if(content.length>50000)return json({error:"حجم متن سند از ۵۰ هزار نویسه بیشتر است."},413);
+  if(!/^(text\/(plain|markdown|csv|xml)|application\/(json|xml))$/i.test(mime))return json({error:"فعلاً فقط متن، Markdown، CSV، JSON و XML پشتیبانی می‌شوند. PDF و Word هنوز پردازش نمی‌شوند."},415);
   const count=await db.prepare("SELECT COUNT(*) AS n FROM documents WHERE user_id=?").bind(userId).first();
   if(Number(count?.n||0)>=50)return json({error:"حداکثر ۵۰ سند برای هر حساب مجاز است. ابتدا یک سند قدیمی را حذف کنید."},429);
   const docId=crypto.randomUUID();
