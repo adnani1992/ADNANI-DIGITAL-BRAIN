@@ -18,7 +18,8 @@
 - Persian RTL mobile-first web interface.
 - Seven specialist response profiles.
 - Authenticated chat API with D1 conversation and message persistence.
-- User-managed memory create/list/search/delete API.
+- Conversation history list/restore endpoints and mobile UI.
+- User-managed memory create/list/search/delete API with delete control in the UI.
 - Health and model status endpoints.
 - OpenAI-compatible provider adapter and Workers AI adapter.
 - Request size limits, provider timeout, same-origin CORS policy, and fail-closed private routes.
