@@ -469,3 +469,20 @@ test("authenticated web search parses live HTML results and preserves safe sourc
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test("document upload accepts newline-heavy valid files within the 50 KB file limit", async () => {
+  let inserted = null;
+  const db = { prepare(sql) { return { bind(...params) { return {
+    first: async () => sql.includes("COUNT(*)") ? { n: 0 } : null,
+    run: async () => { inserted = params; return { success: true }; }
+  }; } }; } };
+  const content = "\\n".repeat(40000) + "x";
+  const res = await handleRequest(req("/api/documents", {
+    method: "POST",
+    headers: { Authorization: "Bearer owner-token", "Content-Type": "application/json" },
+    body: JSON.stringify({ name: "newline-notes.txt", mimeType: "text/plain", content })
+  }), { APP_ACCESS_TOKEN: "owner-token", DB: db });
+  assert.equal(res.status, 201);
+  assert.equal(inserted[4], content);
+});
