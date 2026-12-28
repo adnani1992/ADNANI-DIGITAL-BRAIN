@@ -212,12 +212,13 @@ async function handleApi(request, env) {
     const user=await db.prepare("SELECT id,username,password_salt,password_hash,role,status FROM users WHERE username=?").bind(username).first();
     if (!user || user.status!=="active" || !secureEqual(await passwordDigest(password,user.password_salt),user.password_hash)) return json({ error:"نام کاربری یا رمز عبور اشتباه است." },401);
     const sessionToken=Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,"0")).join("");
-    await db.prepare("INSERT INTO user_sessions (id,user_id,token_hash,expires_at) VALUES (?,?,?,datetime('now','+30 days'))").bind(id(),user.id,await sha256Hex(sessionToken)).run();
+    await db.prepare("INSERT INTO user_sessions (id,user_id,token_hash,expires_at) VALUES (?,?,?,strftime('%Y-%m-%dT%H:%M:%fZ','now','+30 days'))").bind(id(),user.id,await sha256Hex(sessionToken)).run();
     return json({ authenticated:true,token:sessionToken,user:{id:user.id,username:user.username,role:user.role},expiresInDays:30 });
   }
   let user; try { user = await resolveUser(request, env, db); } catch { return json({ error: "بررسی مجوز دسترسی ناموفق بود." }, 503); }
   if (!user) return json({ error: "برای ادامه وارد حساب کاربری شوید." }, 401);
   const userId = user.id;
+  if (request.method === "GET" && path === "/api/search" && !await consumeRateLimit(db, request, "web-search", 20, 60000)) return json({ error: "برای جلوگیری از سوءاستفاده، جستجو موقتاً محدود شده است." }, 429, { "retry-after": "60" });
   const extensionResponse = await handleExtensions(request, env, user, userId, db);
   if (extensionResponse) return extensionResponse;
   if (request.method === "GET" && path === "/api/auth/check") return json({ authenticated: true, user: { id:user.id, username:user.username, role:user.role }, isAdmin:user.role==="admin" });
