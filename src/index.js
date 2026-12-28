@@ -160,7 +160,7 @@ async function handleApi(request, env) {
     const username = typeof body.username === "string" ? body.username.trim().toLowerCase() : "";
     const password = typeof body.password === "string" ? body.password : "";
     const inviteCode = typeof body.inviteCode === "string" ? body.inviteCode.trim() : "";
-    if (!/^[\\p{L}\\p{N}_]{3,32}$/u.test(username)) return json({ error: "نام کاربری باید ۳ تا ۳۲ نویسه و شامل حروف، عدد یا زیرخط باشد." }, 400);
+    if (!/^[\p{L}\p{N}_]{3,32}$/u.test(username)) return json({ error: "نام کاربری باید ۳ تا ۳۲ نویسه و شامل حروف، عدد یا زیرخط باشد." }, 400);
     if (password.length < 8 || password.length > 128) return json({ error: "رمز عبور باید بین ۸ تا ۱۲۸ نویسه باشد." }, 400);
     if (!inviteCode || inviteCode.length > 128) return json({ error: "کد دعوت معتبر وارد کنید." }, 400);
     const inviteHash = await sha256Hex(inviteCode);
