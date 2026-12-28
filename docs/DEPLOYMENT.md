@@ -41,7 +41,9 @@ Do not apply these migrations to production until a staging test and backup/rest
 
 ## Staging requirements
 
-- Use a separate staging D1 database. Never bind a staging Worker to the production D1 database.
+No dedicated staging Worker or D1 database for this project currently exists in the Cloudflare account. The similarly named staging resources belong to other projects and must not be reused.
+
+- Create a separate staging Worker and D1 database only after explicit approval. Never bind a staging Worker to the production D1 database.
 - Use a separate staging Worker name and a separately generated staging-only owner secret.
 - Do not copy real user conversations or production secrets into staging.
 - Run browser tests for registration/login/logout, invitations, user suspension, tenant isolation, export, document operations, task operations and image/chat flows.
