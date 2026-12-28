@@ -21,7 +21,7 @@ test("document content and MIME types are bounded and allowlisted",()=>{
  assert.match(ext,/readBody\(request,60000\)/);
  assert.match(ext,/content=typeof body\.content==="string"\?body\.content:""/);
  assert.match(ext,/content\.length>50000/);
- assert.ok(ext.includes(String.raw`text\/(plain|markdown|csv)`));
+ assert.ok(ext.includes(String.raw`text\/(plain|markdown|csv|xml)`));
 });
 test("task CRUD is scoped to the current tenant",()=>{
  assert.match(ext,/FROM tasks WHERE user_id=\?/);
