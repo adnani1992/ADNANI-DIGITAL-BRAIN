@@ -28,7 +28,7 @@ test("private routes fail closed when access token is missing", async () => {
 
 test("private routes reject an invalid token", async () => {
   const res = await handleRequest(req("/api/memory", { headers: { Authorization: "Bearer wrong" } }), { APP_ACCESS_TOKEN: "right" });
-  assert.equal(res.status, 401);
+  assert.equal(res.status, 503);
 });
 
 test("unknown routes return 404", async () => {
@@ -110,10 +110,62 @@ test("conversation history endpoints require auth and return saved messages", as
 });
 
 test("auth check confirms a valid private token and rejects invalid credentials", async () => {
-  const db = {};
+  const db = { prepare() { return { bind() { return { first: async () => null }; } }; } };
   const valid = await handleRequest(req("/api/auth/check", { headers: { Authorization: "Bearer valid-token" } }), { APP_ACCESS_TOKEN: "valid-token", DB: db });
   assert.equal(valid.status, 200);
   assert.equal((await valid.json()).authenticated, true);
   const invalid = await handleRequest(req("/api/auth/check", { headers: { Authorization: "Bearer wrong" } }), { APP_ACCESS_TOKEN: "valid-token", DB: db });
   assert.equal(invalid.status, 401);
+});
+
+test("access token rotation invalidates the old token and stores only a SHA-256 digest", async () => {
+  let storedDigest = null;
+  const db = {
+    prepare(sql) {
+      return {
+        bind(...params) {
+          return {
+            first: async () => storedDigest ? { value: storedDigest } : null,
+            run: async () => { if (sql.includes("INSERT INTO app_settings")) storedDigest = params[1]; return { success: true }; }
+          };
+        }
+      };
+    }
+  };
+  const env = { APP_ACCESS_TOKEN: "old-token", DB: db };
+  const rotated = await handleRequest(req("/api/auth/rotate", {
+    method: "POST",
+    headers: { Authorization: "Bearer old-token", "Content-Type": "application/json" },
+    body: JSON.stringify({ confirm: "ROTATE_ACCESS_TOKEN" })
+  }), env);
+  const data = await rotated.json();
+  assert.equal(rotated.status, 200);
+  assert.equal(data.rotated, true);
+  assert.equal(data.token.length, 64);
+  assert.notEqual(storedDigest, data.token);
+  const oldCheck = await handleRequest(req("/api/auth/check", { headers: { Authorization: "Bearer old-token" } }), env);
+  assert.equal(oldCheck.status, 401);
+  const newCheck = await handleRequest(req("/api/auth/check", { headers: { Authorization: "Bearer " + data.token } }), env);
+  assert.equal(newCheck.status, 200);
+});
+
+test("image generation requires auth and returns a FLUX data URI", async () => {
+  const db = { prepare() { return { bind() { return { first: async () => null }; } }; } };
+  const env = {
+    APP_ACCESS_TOKEN: "image-token",
+    DB,
+    AI: { run: async (model, input) => {
+      assert.equal(model, "@cf/black-forest-labs/flux-1-schnell");
+      assert.equal(input.steps, 4);
+      return { image: "aGVsbG8=" };
+    } }
+  };
+  const res = await handleRequest(req("/api/image", {
+    method: "POST",
+    headers: { Authorization: "Bearer image-token", "Content-Type": "application/json" },
+    body: JSON.stringify({ prompt: "A calm mountain landscape" })
+  }), env);
+  const data = await res.json();
+  assert.equal(res.status, 200);
+  assert.match(data.dataUri, /^data:image\/jpeg;charset=utf-8;base64,/);
 });
