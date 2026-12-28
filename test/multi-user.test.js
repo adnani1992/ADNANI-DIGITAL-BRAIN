@@ -48,7 +48,7 @@ test("migration preserves legacy owner data and adds account/session/invite tabl
 test("voice input and spoken responses use browser-native APIs", () => {
   assert.match(source, /webkitSpeechRecognition/);
   assert.match(source, /SpeechSynthesisUtterance/);
-  assert.match(source, /lang="fa-IR"/);
+  assert.match(source, /recognition\.lang="fa-IR"/);
 });
 
 test("image prompts are optimized and FLUX uses its documented maximum step count", () => {
