@@ -155,7 +155,7 @@ async function handleApi(request, env) {
     const confirmToken = typeof body.confirmToken === "string" ? body.confirmToken : "";
     if (newToken.length < 16 || newToken.length > 128) return json({ error: "کلید جدید باید بین ۱۶ تا ۱۲۸ نویسه باشد." }, 400);
     if (newToken !== confirmToken) return json({ error: "تکرار کلید با کلید جدید یکسان نیست." }, 400);
-    if (/\\s/.test(newToken)) return json({ error: "کلید نباید شامل فاصله یا خط جدید باشد." }, 400);
+    if (/\s/.test(newToken)) return json({ error: "کلید نباید شامل فاصله یا خط جدید باشد." }, 400);
     const digest = await sha256Hex(newToken);
     await db.prepare("INSERT INTO app_settings (key,value,updated_at) VALUES (?,?,strftime('%Y-%m-%dT%H:%M:%fZ','now')) ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=excluded.updated_at").bind("access_token_sha256", digest).run();
     return json({ changed: true, message: "کلید دلخواه شما فعال شد. کلید قبلی دیگر معتبر نیست." });
