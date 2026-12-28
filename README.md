@@ -113,3 +113,6 @@ Authenticated endpoints expect `Authorization: Bearer <session-or-owner-token>`.
 ## Deployment status
 
 Source and database schema are the first delivery milestone. A deployed URL is only considered live after the Worker upload, binding verification, secret configuration, and HTTP smoke tests all succeed. Free-tier quotas and third-party model API pricing are controlled by their respective providers.
+
+
+Latest feature-branch CI scope: multi-user isolation, Persian browser voice, optimized image generation, and specialist consensus mode.
