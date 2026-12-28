@@ -80,6 +80,7 @@ Never commit credentials. The public repository contains source code only.
 - Private workspace content is cleared from the page on logout and when switching accounts.
 - Sessions expire after 30 days; suspending a user revokes all their sessions.
 - Only the owner credential can rotate or change the global owner key. Regular users cannot alter global credentials.
+- The HTML interface uses a per-response cryptographic CSP nonce for its inline script, same-origin API connections, and no object/embed content.
 - The token is held in browser-tab memory and is not written to local storage. A user can rotate it in the UI; after rotation only a SHA-256 digest is stored in D1 and the previous token is rejected.
 - Health, model metadata, and public agent descriptions do not expose secrets or user data.
 - The model router sends conversation content only to the provider configured by the operator.
