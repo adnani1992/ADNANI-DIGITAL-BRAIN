@@ -425,7 +425,13 @@ export async function handleRequest(request, env = {}) {
   const headers = corsHeaders(request);
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
   const url = new URL(request.url);
-  if (request.method === "GET" && url.pathname === "/") return new Response(HTML, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer", "content-security-policy": "default-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'" } });
+  if (request.method === "GET" && url.pathname === "/") {
+    const nonceBytes = crypto.getRandomValues(new Uint8Array(16));
+    const nonce = btoa(String.fromCharCode(...nonceBytes));
+    const html = HTML.replace("<script>", '<script nonce="' + nonce + '">');
+    const csp = "default-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'nonce-" + nonce + "'; object-src 'none'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
+    return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer", "content-security-policy": csp } });
+  }
   if (url.pathname.startsWith("/api/")) {
     try {
       const response = await handleApi(request, env), merged = new Headers(response.headers);
