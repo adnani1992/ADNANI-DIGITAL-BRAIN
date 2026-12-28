@@ -67,7 +67,7 @@ test("chat route reads Workers AI chat-completion content and persists both side
     AI: {
       run: async (model, input) => {
         assert.equal(model, "@cf/zai-org/glm-4.7-flash");
-        assert.equal(input.max_tokens, 512);
+        assert.equal(input.max_tokens, 2048);
         return { choices: [{ message: { content: "پاسخ آزمایشی مدل" } }] };
       }
     }
@@ -267,4 +267,12 @@ test("authenticated data export returns bounded conversations, messages, and mem
   assert.equal(data.memories.length, 1);
   assert.deepEqual(data.truncated, { conversations: false, messages: false, memories: false });
   assert.match(res.headers.get("content-disposition"), /attachment/);
+});
+
+
+test("token rotation UI offers a visible field and downloadable key backup", async () => {
+  const res = await handleRequest(req("/"));
+  const html = await res.text();
+  assert.match(html, /id="downloadNewToken"/);
+  assert.match(html, /adnani-digital-brain-access-key\.txt/);
 });
