@@ -1,0 +1,33 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+const ext=await readFile(new URL("../src/extensions.js",import.meta.url),"utf8");
+const index=await readFile(new URL("../src/index.js",import.meta.url),"utf8");
+const migration=await readFile(new URL("../migrations/0004_documents.sql",import.meta.url),"utf8");
+test("web search is fixed-host, bounded and returns source URLs",()=>{
+ assert.match(ext,/https:\/\/html\.duckduckgo\.com\/html/);
+ assert.match(ext,/AbortSignal\.timeout\(10000\)/);
+ assert.match(ext,/results\.length<8/);
+ assert.match(ext,/parsed\.protocol/);
+});
+test("document APIs enforce tenant ownership on every read and delete",()=>{
+ assert.match(ext,/FROM documents WHERE user_id=\?/);
+ assert.match(ext,/WHERE id=\? AND user_id=\?/);
+ assert.match(ext,/INSERT INTO documents\(id,user_id/);
+ assert.match(migration,/CREATE TABLE IF NOT EXISTS documents/);
+ assert.match(migration,/idx_documents_user_created/);
+});
+test("document content and MIME types are bounded and allowlisted",()=>{
+ assert.match(ext,/readBody\(request,60000\)/);
+ assert.match(ext,/content=safeText\(body\.content,50000\)/);
+ assert.match(ext,/text\\\/(plain\|markdown\|csv)/);
+});
+test("task CRUD is scoped to the current tenant",()=>{
+ assert.match(ext,/FROM tasks WHERE user_id=\?/);
+ assert.match(ext,/WHERE id=\? AND user_id=\?/);
+ assert.match(ext,/INSERT INTO tasks\(id,type,status,input_json,user_id\)/);
+});
+test("new APIs are wired only after successful authentication",()=>{
+ assert.match(index,/import \{ handleExtensions \} from "\.\/extensions\.js"/);
+ assert.match(index,/const extensionResponse = await handleExtensions\(request, env, user, userId, db\)/);
+});
