@@ -35,7 +35,7 @@ export async function handleExtensions(request,env,user,userId,db){
   return json({documents:rows.results||[]});
  }
  if(path==="/api/documents"&&method==="POST"){
-  let body;try{body=await readBody(request,60000)}catch(e){return json({error:e.message||"درخواست نامعتبر است."},400)}
+  let body;try{body=await readBody(request,120000)}catch(e){return json({error:e.message||"درخواست نامعتبر است."},400)}
   const name=safeText(body.name,120),content=typeof body.content==="string"?body.content:"",mime=safeText(body.mimeType,80)||"text/plain";
   if(!name||!content.trim())return json({error:"نام و متن سند الزامی است."},400);
   if(content.length>50000)return json({error:"حجم متن سند از ۵۰ هزار نویسه بیشتر است."},413);
