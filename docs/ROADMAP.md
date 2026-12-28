@@ -7,8 +7,10 @@
 - [x] Token-protected API and health checks
 - [x] Model-provider adapter contract
 - [x] Specialist agent profiles
-- [ ] Cloud Worker deployment and smoke tests
-- [ ] Configure access and model secrets
+- [x] Cloud Worker deployment and workers.dev route
+- [x] Dedicated D1 and Workers AI bindings
+- [x] Private access secret configured
+- [ ] External HTTP smoke test from an independent network
 
 ## Phase 2: Memory and conversations
 - [x] Conversation/message persistence
