@@ -348,27 +348,35 @@ async function handleApi(request, env) {
     return json({ conversation, messages: messages.results || [] });
   }
   if (request.method === "GET" && path === "/api/export") {
-    const [conversations, messages, memories] = await Promise.all([
+    const [conversations, messages, memories, documents, tasks] = await Promise.all([
       db.prepare("SELECT id,title,agent_id,created_at,updated_at FROM conversations WHERE user_id = ? ORDER BY created_at ASC LIMIT 500").bind(userId).all(),
       db.prepare("SELECT m.id,m.conversation_id,m.role,m.content,m.model,m.created_at FROM messages m JOIN conversations c ON c.id=m.conversation_id WHERE c.user_id = ? ORDER BY m.created_at ASC LIMIT 5000").bind(userId).all(),
-      db.prepare("SELECT id,category,content,created_at FROM memories WHERE user_id = ? ORDER BY created_at ASC LIMIT 500").bind(userId).all()
+      db.prepare("SELECT id,category,content,created_at FROM memories WHERE user_id = ? ORDER BY created_at ASC LIMIT 500").bind(userId).all(),
+      db.prepare("SELECT id,name,mime_type,content,content_length,created_at FROM documents WHERE user_id = ? ORDER BY created_at ASC LIMIT 50").bind(userId).all(),
+      db.prepare("SELECT id,type,status,input_json,result_json,error,created_at,updated_at FROM tasks WHERE user_id = ? ORDER BY created_at ASC LIMIT 100").bind(userId).all()
     ]);
     const conversationRows = conversations.results || [];
     const messageRows = messages.results || [];
     const memoryRows = memories.results || [];
+    const documentRows = documents.results || [];
+    const taskRows = tasks.results || [];
     return json({
       format: "adnani-digital-brain-export",
-      version: 1,
+      version: 2,
       exportedAt: new Date().toISOString(),
-      limits: { conversations: 500, messages: 5000, memories: 500 },
+      limits: { conversations: 500, messages: 5000, memories: 500, documents: 50, tasks: 100 },
       truncated: {
         conversations: conversationRows.length === 500,
         messages: messageRows.length === 5000,
-        memories: memoryRows.length === 500
+        memories: memoryRows.length === 500,
+        documents: documentRows.length === 50,
+        tasks: taskRows.length === 100
       },
       conversations: conversationRows,
       messages: messageRows,
-      memories: memoryRows
+      memories: memoryRows,
+      documents: documentRows,
+      tasks: taskRows
     }, 200, { "content-disposition": "attachment; filename=adnani-digital-brain-backup.json" });
   }
   if (request.method === "GET" && path === "/api/memory") {
