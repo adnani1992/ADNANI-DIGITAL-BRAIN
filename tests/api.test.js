@@ -88,10 +88,11 @@ test("conversation history endpoints require auth and return saved messages", as
   const db = {
     prepare(sql) {
       return {
+        all: async () => ({ results: [{ id: conversationId, title: "گفتگوی آزمایشی", agent_id: "general" }] }),
         bind() {
           return {
             first: async () => ({ id: conversationId, title: "گفتگوی آزمایشی", agent_id: "general" }),
-            all: async () => ({ results: sql.includes("SELECT id,title") ? [{ id: conversationId, title: "گفتگوی آزمایشی", agent_id: "general" }] : [{ role: "user", content: "سلام", model: null }] })
+            all: async () => ({ results: [{ role: "user", content: "سلام", model: null }] })
           };
         }
       };
