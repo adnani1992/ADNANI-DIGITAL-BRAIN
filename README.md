@@ -77,9 +77,12 @@ Never commit credentials. The public repository contains source code only.
 - `GET /api/models`
 - `GET /api/agents`
 - `POST /api/chat`
+- `GET /api/conversations`
+- `GET /api/conversations/:id`
 - `GET /api/memory`
 - `POST /api/memory`
 - `GET /api/memory/search?q=...`
+- `POST /api/memory`
 - `DELETE /api/memory/:id`
 
 Authenticated endpoints expect `Authorization: Bearer <APP_ACCESS_TOKEN>`.
