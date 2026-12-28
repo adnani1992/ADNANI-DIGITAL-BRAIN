@@ -10,7 +10,7 @@
 - Worker bindings: D1 as `DB`, Workers AI as `AI`.
 - Model: `@cf/zai-org/glm-4.7-flash`.
 - Workers AI model request previously succeeded for a short Persian response.
-- Latest Worker deployment includes the FLUX image endpoint, access-token rotation endpoint/UI, and authenticated JSON data export endpoint/UI.
+- Latest Worker deployment includes the FLUX image endpoint, access-token rotation endpoint/UI, authenticated JSON data export endpoint/UI, and the GLM-4.7-Flash output-budget fix plus downloadable one-time key backup.
 - Latest deployment ID: `d6d9cb14-092e-4c55-a41f-04a2d44afc1c` (100% traffic); Worker version ID: `84468dc0-23b9-4210-a9e0-f98886567a51`.
 - Worker deployment and bindings were verified through Cloudflare's API.
 
@@ -33,6 +33,7 @@
 - GitHub Actions Node 22: `npm run check` passed.
 - GitHub Actions Node 22: all 13 baseline API/security/UI tests passed on commit `c0bf06d9f070158dd48a56779ddea02e5a4c7aa6` (`npm run check` and `npm test`).
 - After authenticated export was added, CI passed on PR #1: `npm run check` and all 15 tests passed (15/15); merged commit `84733c9d686fa9c2607d7f59e26a7eea13f03ddf`.
+- PR #2 fixed GLM-4.7-Flash returning `message.content: null` when 512 tokens were consumed by reasoning; raised generation budget to 2048, added downloadable one-time key backup, and passed CI before merge (16 tests). Deployed Worker version is `05005a94376504d46d54f05d7a6caa30cf03d957`.
 - The current Worker deployment and D1/AI bindings were confirmed through Cloudflare API reads.
 - Independent HTTP/browser smoke test is still outstanding. The web retrieval environment could not open the workers.dev URL.
 - The Cloudflare management connector does not execute image/audio/video inference models, so the FLUX model response could not be independently smoke-tested from that connector.
