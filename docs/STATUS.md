@@ -6,7 +6,7 @@
 - Cloudflare Worker: `adnani-digital-brain`
 - App URL: https://adnani-digital-brain.tir140412.workers.dev
 - Dedicated D1 database: `adnani-digital-brain-db`, EU jurisdiction, region EEUR.
-- D1 tables: conversations, messages, memories, tasks, app_settings.
+- D1 tables: conversations, messages, memories, tasks, app_settings, rate_limits.
 - Worker bindings: D1 as `DB`, Workers AI as `AI`.
 - Model: `@cf/zai-org/glm-4.7-flash`.
 - Workers AI model request previously succeeded for a short Persian response.
@@ -19,17 +19,18 @@
 - Seven specialist role profiles.
 - Authenticated chat with D1 conversation/message persistence.
 - Conversation history list and restore.
-- User-managed memory create/list/search/delete.
+- User-managed memory create/list/search/delete, plus automatic lexical memory retrieval in chat.
 - Health/model status and authenticated session validation.
 - OpenAI-compatible provider adapter and Workers AI text adapter.
 - Authenticated FLUX.1 schnell image generation endpoint and mobile UI (model inference still needs live smoke test).
 - One-time access-token rotation: new token is generated in the browser session, only its SHA-256 digest is stored in D1, and the previous token is rejected after rotation.
+- Hashed-IP fixed-window limits: 20 chat requests/minute and 3 image requests/minute.
 - Request-size bounds, provider timeout, same-origin CORS policy, and fail-closed private routes.
 
 ## Verification
 
 - GitHub Actions Node 22: `npm run check` passed.
-- GitHub Actions Node 22: all 11 API/security/UI tests passed on commit `878f5abaac3eaafbbb38daa3cf79bc6da3125ac4`.
+- GitHub Actions Node 22: all 13 API/security/UI tests passed on commit `c0bf06d9f070158dd48a56779ddea02e5a4c7aa6` (`npm run check` and `npm test`).
 - The current Worker deployment and D1/AI bindings were confirmed through Cloudflare API reads.
 - Independent HTTP/browser smoke test is still outstanding. The web retrieval environment could not open the workers.dev URL.
 - The Cloudflare management connector does not execute image/audio/video inference models, so the FLUX model response could not be independently smoke-tested from that connector.
@@ -46,7 +47,7 @@ A prior assistant response displayed the then-current access token in the chat. 
 - Video generation adapter/provider.
 - Bounded multi-agent orchestration with permissioned tools and human approval.
 - Queue-backed background jobs and isolated code execution.
-- Per-user accounts/tenant isolation, rate limits and abuse protection.
+- Per-user accounts/tenant isolation and broader abuse protection (chat/image fixed-window rate limits are implemented).
 - Backup/restore drill, alerts, dependency scanning, load testing and rollback exercise.
 - Conversation export and semantic memory retrieval.
 
