@@ -13,6 +13,7 @@ A Persian-first, modular digital assistant platform. This repository is independ
 - OpenAI-compatible model gateway with configurable provider URL/model; optional Workers AI adapter.
 - Specialist agent profiles plus optional real multi-agent consensus: researcher, software engineer, and security auditor analyze independently, followed by a synthesis pass.
 - Browser-native Persian voice input and spoken assistant replies where supported by the browser.
+- Local media studio for audio/video file preview and browser microphone/camera recording (5-minute and 50 MB safety limits); media files are not uploaded to the server.
 - Image prompt optimization before FLUX.1 schnell generation, with style presets and up to 8 supported generation steps.
 - Live web search adapter using DuckDuckGo HTML results, with source URLs and snippets plus a one-tap handoff to assistant synthesis with source-link instructions; external availability is not guaranteed.
 - Per-user text document library for TXT, Markdown, CSV, JSON, and XML (up to 50 KB per document and 50 documents per account), including a one-tap handoff to assistant analysis.
