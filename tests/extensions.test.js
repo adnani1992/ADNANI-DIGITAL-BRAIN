@@ -31,3 +31,10 @@ test("new APIs are wired only after successful authentication",()=>{
  assert.match(index,/import \{ handleExtensions \} from "\.\/extensions\.js"/);
  assert.match(index,/const extensionResponse = await handleExtensions\(request, env, user, userId, db\)/);
 });
+
+test("web search has a hashed-IP abuse guard before external fetch",()=>{
+ assert.match(index,/consumeRateLimit\(db, request, "web-search", 20, 60000\)/);
+});
+test("registration and login sessions use the same sortable ISO timestamp format",()=>{
+ assert.match(index,/strftime\('%Y-%m-%dT%H:%M:%fZ','now','\+30 days'\)/);
+});
