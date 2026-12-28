@@ -165,22 +165,22 @@ test("user-selected access key requires confirmation, stores only a digest, and 
   };
   const env = { APP_ACCESS_TOKEN: "old-user-key", DB: db };
   const headers = { Authorization: "Bearer old-user-key", "Content-Type": "application/json" };
-  const weak = await handleRequest(req("/api/auth/change", { method: "POST", headers, body: JSON.stringify({ newToken: "short", confirmToken: "short" }) }), env);
+  const weak = await handleRequest(req("/api/auth/change", { method: "POST", headers, body: JSON.stringify({ newToken: "abc", confirmToken: "abc" }) }), env);
   assert.equal(weak.status, 400);
-  const whitespace = await handleRequest(req("/api/auth/change", { method: "POST", headers, body: JSON.stringify({ newToken: "custom key with space", confirmToken: "custom key with space" }) }), env);
-  assert.equal(whitespace.status, 400);
   const mismatch = await handleRequest(req("/api/auth/change", { method: "POST", headers, body: JSON.stringify({ newToken: "a-secure-custom-key-123", confirmToken: "different-custom-key" }) }), env);
   assert.equal(mismatch.status, 400);
-  const changed = await handleRequest(req("/api/auth/change", { method: "POST", headers, body: JSON.stringify({ newToken: "my-own-secure-key-123456", confirmToken: "my-own-secure-key-123456" }) }), env);
+  const custom = "42 aB!";
+  const changed = await handleRequest(req("/api/auth/change", { method: "POST", headers, body: JSON.stringify({ newToken: custom, confirmToken: custom }) }), env);
   const data = await changed.json();
   assert.equal(changed.status, 200);
   assert.equal(data.changed, true);
+  assert.equal(data.message, "رمز جدید ثبت شد");
   assert.equal(typeof data.token, "undefined");
-  assert.notEqual(storedDigest, "my-own-secure-key-123456");
+  assert.notEqual(storedDigest, custom);
   assert.equal(storedDigest.length, 64);
   const oldCheck = await handleRequest(req("/api/auth/check", { headers: { Authorization: "Bearer old-user-key" } }), env);
   assert.equal(oldCheck.status, 401);
-  const newCheck = await handleRequest(req("/api/auth/check", { headers: { Authorization: "Bearer my-own-secure-key-123456" } }), env);
+  const newCheck = await handleRequest(req("/api/auth/check", { headers: { Authorization: "Bearer " + custom } }), env);
   assert.equal(newCheck.status, 200);
 });
 
@@ -311,5 +311,7 @@ test("access key UI lets the user enter and confirm their own key", async () => 
   assert.match(html, /id="newAccessKey"/);
   assert.match(html, /id="confirmAccessKey"/);
   assert.match(html, /id="saveAccessKey"/);
+  assert.match(html, /minlength="4" maxlength="128"/);
+  assert.match(html, /رمز جدید ثبت شد/);
   assert.doesNotMatch(html, /id="rotateToken"/);
 });
