@@ -449,7 +449,7 @@ test("authenticated web search parses live HTML results and preserves safe sourc
   let requested = "";
   globalThis.fetch = async (url) => {
     requested = String(url);
-    return new Response('<div><a class="result__a" href="https://example.org/research">Research &amp; Evidence</a><a class="result__snippet">A useful source summary.</a></div>', {
+    return new Response('<div><a class="result__a" href="/l/?uddg=https%3A%2F%2Fexample.org%2Fresearch">Research &amp; Evidence</a><a class="result__snippet">A useful source summary.</a></div>', {
       status: 200, headers: { "content-type": "text/html; charset=utf-8" }
     });
   };
