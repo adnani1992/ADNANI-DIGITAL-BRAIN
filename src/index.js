@@ -237,7 +237,7 @@ async function handleApi(request, env) {
     const result=await db.prepare("SELECT id,max_uses,uses,expires_at,revoked_at,created_at FROM invite_codes ORDER BY created_at DESC LIMIT 100").all();
     return json({invites:result.results||[]});
   }
-  const inviteRevokeMatch=path.match(/^\\/api\\/admin\\/invites\\/([0-9a-f-]{36})\\/revoke$/i);
+  const inviteRevokeMatch=path.match(/^\/api\/admin\/invites\/([0-9a-f-]{36})\/revoke$/i);
   if (request.method === "POST" && inviteRevokeMatch) {
     if (user.role !== "admin") return json({error:"دسترسی مدیر لازم است."},403);
     const result=await db.prepare("UPDATE invite_codes SET revoked_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND revoked_at IS NULL").bind(inviteRevokeMatch[1]).run();
