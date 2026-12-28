@@ -190,9 +190,12 @@ test("image generation requires auth and returns a FLUX data URI", async () => {
     APP_ACCESS_TOKEN: "image-token",
     DB: db,
     AI: { run: async (model, input) => {
-      assert.equal(model, "@cf/black-forest-labs/flux-1-schnell");
-      assert.equal(input.steps, 4);
-      return { image: "aGVsbG8=" };
+      if (model === "@cf/black-forest-labs/flux-1-schnell") {
+        assert.equal(input.steps, 8);
+        assert.ok(input.prompt.length > 0);
+        return { image: "aGVsbG8=" };
+      }
+      return { choices: [{ message: { content: "A carefully composed, cinematic mountain landscape at dawn." } }] };
     } }
   };
   const res = await handleRequest(req("/api/image", {
@@ -243,7 +246,7 @@ test("relevant saved memories are added as untrusted context to chat", async () 
   assert.match(memoryMessage.content, /untrusted reference data/);
 });
 
-test("chat rate limit rejects excess requests before calling the model", async () => {
+test("chat is not blocked by an artificial application-level request quota", async () => {
   let modelCalls = 0;
   const db = {
     prepare(sql) {
@@ -268,9 +271,8 @@ test("chat rate limit rejects excess requests before calling the model", async (
     headers: { Authorization: "Bearer rate-token", "Content-Type": "application/json", "CF-Connecting-IP": "203.0.113.8" },
     body: JSON.stringify({ message: "سلام" })
   }), env);
-  assert.equal(res.status, 429);
-  assert.equal(modelCalls, 0);
-  assert.equal(res.headers.get("retry-after"), "60");
+  assert.equal(res.status, 200);
+  assert.equal(modelCalls, 1);
 });
 
 
@@ -289,7 +291,12 @@ test("authenticated data export returns bounded conversations, messages, and mem
           if (sql.includes("FROM memories")) return { results: [{ id: "r1", category: "general", content: "یادداشت" }] };
           return { results: [] };
         },
-        bind() { return { first: async () => null }; }
+        bind() { return { first: async () => null, all: async () => {
+          if (sql.includes("FROM conversations")) return { results: [{ id: "c1", title: "گفتگو" }] };
+          if (sql.includes("FROM messages")) return { results: [{ id: "m1", conversation_id: "c1", role: "user", content: "سلام" }] };
+          if (sql.includes("FROM memories")) return { results: [{ id: "r1", category: "general", content: "یادداشت" }] };
+          return { results: [] };
+        } }; }
       };
     }
   };
