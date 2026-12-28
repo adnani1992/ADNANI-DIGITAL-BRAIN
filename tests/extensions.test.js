@@ -18,7 +18,7 @@ test("document APIs enforce tenant ownership on every read and delete",()=>{
  assert.match(migration,/idx_documents_user_created/);
 });
 test("document content and MIME types are bounded and allowlisted",()=>{
- assert.match(ext,/readBody\(request,60000\)/);
+ assert.match(ext,/readBody\(request,120000\)/);
  assert.match(ext,/content=typeof body\.content==="string"\?body\.content:""/);
  assert.match(ext,/content\.length>50000/);
  assert.ok(ext.includes(String.raw`text\/(plain|markdown|csv|xml)`));
