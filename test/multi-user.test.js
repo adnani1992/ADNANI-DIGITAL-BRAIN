@@ -9,7 +9,7 @@ test("registration is invite-only and validates usernames and passwords", () => 
   assert.match(source, /\/api\/auth\/register/);
   assert.match(source, /invite_codes WHERE token_hash/);
   assert.match(source, /password\.length < 8/);
-  assert.match(source, /\\p\\{L\\}\\p\\{N\\}/);
+  assert.ok(source.includes(String.raw`\p{L}`) && source.includes(String.raw`\p{N}`));
 });
 
 test("passwords and session tokens are never stored in plaintext", () => {
