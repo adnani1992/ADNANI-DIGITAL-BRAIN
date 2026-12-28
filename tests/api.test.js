@@ -364,3 +364,62 @@ test("consensus mode runs three specialist analyses and a synthesis", async () =
   assert.match(data.model, /3\/3 specialists \+ synthesis/);
   assert.match(data.reply, /گزارش تخصصی 4/);
 });
+
+
+test("document list is tenant-scoped for an authenticated owner", async () => {
+  let query = "";
+  let bound = [];
+  const db = { prepare(sql) { query = sql; return { bind(...params) { bound = params; return { all: async () => ({ results: [{ id: "doc-1", name: "notes.txt" }] }) }; } }; } };
+  const res = await handleRequest(req("/api/documents", { headers: { Authorization: "Bearer owner-token" } }), { APP_ACCESS_TOKEN: "owner-token", DB: db });
+  const data = await res.json();
+  assert.equal(res.status, 200);
+  assert.equal(data.documents.length, 1);
+  assert.match(query, /FROM documents WHERE user_id=\?/);
+  assert.deepEqual(bound, ["owner"]);
+});
+
+test("document creation validates and stores the current tenant ID", async () => {
+  const calls = [];
+  const db = { prepare(sql) { return { bind(...params) { return {
+    first: async () => sql.includes("COUNT(*)") ? { n: 0 } : null,
+    run: async () => { calls.push({ sql, params }); return { success: true }; }
+  }; } }; } };
+  const res = await handleRequest(req("/api/documents", {
+    method: "POST",
+    headers: { Authorization: "Bearer owner-token", "Content-Type": "application/json" },
+    body: JSON.stringify({ name: "notes.txt", mimeType: "text/plain", content: "private notes" })
+  }), { APP_ACCESS_TOKEN: "owner-token", DB: db });
+  const data = await res.json();
+  assert.equal(res.status, 201);
+  assert.equal(data.saved, true);
+  assert.match(calls[0].sql, /INSERT INTO documents\(id,user_id/);
+  assert.equal(calls[0].params[1], "owner");
+});
+
+test("task list is tenant-scoped for the authenticated account", async () => {
+  let query = "";
+  let bound = [];
+  const db = { prepare(sql) { query = sql; return { bind(...params) { bound = params; return { all: async () => ({ results: [] }) }; } }; } };
+  const res = await handleRequest(req("/api/tasks", { headers: { Authorization: "Bearer owner-token" } }), { APP_ACCESS_TOKEN: "owner-token", DB: db });
+  assert.equal(res.status, 200);
+  assert.match(query, /FROM tasks WHERE user_id=\?/);
+  assert.deepEqual(bound, ["owner"]);
+});
+
+test("admin can list and revoke invitation codes without reading token hashes", async () => {
+  const calls = [];
+  const db = { prepare(sql) { return { bind(...params) { return {
+    all: async () => { calls.push({ sql, params }); return { results: [{ id: "123e4567-e89b-12d3-a456-426614174000", uses: 0, max_uses: 1 }] }; },
+    run: async () => { calls.push({ sql, params }); return { meta: { changes: 1 } }; }
+  }; } }; } };
+  const headers = { Authorization: "Bearer owner-token" };
+  const listed = await handleRequest(req("/api/admin/invites", { headers }), { APP_ACCESS_TOKEN: "owner-token", DB: db });
+  assert.equal(listed.status, 200);
+  assert.doesNotMatch(calls[0].sql, /token_hash/);
+  const revoked = await handleRequest(req("/api/admin/invites/123e4567-e89b-12d3-a456-426614174000/revoke", {
+    method: "POST", headers: { ...headers, "Content-Type": "application/json" }, body: "{}"
+  }), { APP_ACCESS_TOKEN: "owner-token", DB: db });
+  assert.equal(revoked.status, 200);
+  assert.equal((await revoked.json()).revoked, true);
+  assert.match(calls[1].sql, /UPDATE invite_codes SET revoked_at/);
+});
