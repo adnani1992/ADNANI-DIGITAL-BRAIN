@@ -434,3 +434,30 @@ test("document API rejects content above the hard limit instead of silently trun
   }), { APP_ACCESS_TOKEN: "owner-token", DB: db });
   assert.equal(res.status, 413);
 });
+
+
+test("authenticated web search parses live HTML results and preserves safe source links", async () => {
+  const originalFetch = globalThis.fetch;
+  let requested = "";
+  globalThis.fetch = async (url) => {
+    requested = String(url);
+    return new Response('<div><a class="result__a" href="https://example.org/research">Research &amp; Evidence</a><a class="result__snippet">A useful source summary.</a></div>', {
+      status: 200, headers: { "content-type": "text/html; charset=utf-8" }
+    });
+  };
+  const db = { prepare(sql) { return { bind() { return { first: async () => sql.includes("rate_limits") ? { count: 1 } : null }; } }; } };
+  try {
+    const res = await handleRequest(req("/api/search?q=research", { headers: { Authorization: "Bearer owner-token" } }), {
+      APP_ACCESS_TOKEN: "owner-token", DB: db
+    });
+    const data = await res.json();
+    assert.equal(res.status, 200);
+    assert.match(requested, /^https:\/\/html\.duckduckgo\.com\/html/);
+    assert.equal(data.results.length, 1);
+    assert.equal(data.results[0].title, "Research & Evidence");
+    assert.equal(data.results[0].url, "https://example.org/research");
+    assert.equal(data.results[0].snippet, "A useful source summary.");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
