@@ -44,3 +44,20 @@ test("migration preserves legacy owner data and adds account/session/invite tabl
   assert.match(migration, /ALTER TABLE conversations ADD COLUMN user_id TEXT NOT NULL DEFAULT 'owner'/);
   assert.match(migration, /ALTER TABLE memories ADD COLUMN user_id TEXT NOT NULL DEFAULT 'owner'/);
 });
+
+test("voice input and spoken responses use browser-native APIs", () => {
+  assert.match(source, /webkitSpeechRecognition/);
+  assert.match(source, /SpeechSynthesisUtterance/);
+  assert.match(source, /lang="fa-IR"/);
+});
+
+test("image prompts are optimized and FLUX uses its documented maximum step count", () => {
+  assert.match(source, /professional visual prompt engineer/);
+  assert.match(source, /promptEnhanced/);
+  assert.match(source, /steps: 8/);
+});
+
+test("chat and image do not impose artificial per-minute application quotas", () => {
+  assert.doesNotMatch(source, /consumeRateLimit\(db, request, "chat"/);
+  assert.doesNotMatch(source, /consumeRateLimit\(db, request, "image"/);
+});
