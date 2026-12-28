@@ -77,7 +77,8 @@ Never commit credentials. The public repository contains source code only.
 - Health, model metadata, and public agent descriptions do not expose secrets or user data.
 - The model router sends conversation content only to the provider configured by the operator.
 - Image generation uses the Cloudflare-hosted FLUX.1 schnell model through the Workers AI binding; generation is authenticated, prompt length is bounded, and requests are rate-limited.
-- Chat requests are limited to 20 per IP per minute; image generation to 3 per IP per minute. IP addresses are hashed before being stored.
+- Chat and image generation have no artificial per-user application quota; provider-side free-tier allowances, model availability, and abuse-prevention controls still apply.
+- Browser-native speech recognition and speech synthesis provide Persian voice input and spoken assistant replies where the user's browser supports them.
 - Workers AI includes 10,000 Neurons per day on the Free plan. Usage beyond that daily allocation is unavailable on Workers Free; paid usage is billed separately. Model costs differ.
 - Code execution, shell access, external tool actions, and autonomous infrastructure changes are not enabled in this baseline.
 - Provider calls have a timeout and bounded input size.
