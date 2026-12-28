@@ -478,11 +478,14 @@ test("document upload accepts newline-heavy valid files within the 50 KB file li
     run: async () => { inserted = params; return { success: true }; }
   }; } }; } };
   const content = "\n".repeat(40000) + "x";
+  const body = JSON.stringify({ name: "newline-notes.txt", mimeType: "text/plain", content });
+  assert.ok(body.length > 60000 && body.length < 120000);
   const res = await handleRequest(req("/api/documents", {
     method: "POST",
     headers: { Authorization: "Bearer owner-token", "Content-Type": "application/json" },
-    body: JSON.stringify({ name: "newline-notes.txt", mimeType: "text/plain", content })
+    body
   }), { APP_ACCESS_TOKEN: "owner-token", DB: db });
-  assert.equal(res.status, 201);
+  const error = await res.clone().json();
+  assert.equal(res.status, 201, error.error);
   assert.equal(inserted[4], content);
 });
