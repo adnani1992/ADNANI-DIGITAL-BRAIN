@@ -36,6 +36,7 @@
 - [x] Authenticated FLUX image generation adapter and mobile UI
 - [x] AI prompt optimization and style presets
 - [x] Browser-native Persian speech input/output where supported
+- [x] Local audio/video preview and microphone/camera recording in browser
 - [ ] Server-side audio transcription and TTS
 - [ ] Video job adapter/provider
 - [ ] Queue-backed asynchronous task processing
