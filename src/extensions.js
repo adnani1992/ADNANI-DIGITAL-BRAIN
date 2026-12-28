@@ -1,6 +1,21 @@
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}})}
 async function readBody(request,max=60000){const raw=await request.text();if(raw.length>max)throw new Error("محتوا بیش از حد مجاز است.");return JSON.parse(raw||"{}")}
 function safeText(value,max){return typeof value==="string"?value.trim().slice(0,max):""}
+async function readLimitedText(response,maxBytes){
+ const reader=response.body?.getReader();if(!reader)return "";
+ const chunks=[];let total=0;
+ try{
+  while(total<maxBytes){
+   const {done,value}=await reader.read();if(done)break;
+   const take=value.subarray(0,Math.max(0,maxBytes-total));
+   if(take.byteLength){chunks.push(take);total+=take.byteLength}
+   if(total>=maxBytes){await reader.cancel();break}
+  }
+ }finally{reader.releaseLock()}
+ const bytes=new Uint8Array(total);let offset=0;
+ for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength}
+ return new TextDecoder().decode(bytes);
+}
 function decodeHtml(value){return value.replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#x27;|&#39;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(Number(n)))}
 export async function handleExtensions(request,env,user,userId,db){
  const url=new URL(request.url),path=url.pathname,method=request.method;
@@ -10,7 +25,7 @@ export async function handleExtensions(request,env,user,userId,db){
   try{
    const response=await fetch("https://html.duckduckgo.com/html/?q="+encodeURIComponent(q),{headers:{"user-agent":"Mozilla/5.0 (compatible; AdnaniDigitalBrain/1.0)","accept":"text/html"},signal:AbortSignal.timeout(10000)});
    if(!response.ok)return json({error:"موتور جستجو پاسخ نداد. کمی بعد دوباره تلاش کنید."},502);
-   const html=(await response.text()).slice(0,900000),results=[],pattern=/<a[^>]*class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>[\s\S]*?(?:<a[^>]*class="result__snippet"[^>]*>([\s\S]*?)<\/a>|<td[^>]*class="result-snippet"[^>]*>([\s\S]*?)<\/td>)/g;
+   const html=await readLimitedText(response,900000),results=[],pattern=/<a[^>]*class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>[\s\S]*?(?:<a[^>]*class="result__snippet"[^>]*>([\s\S]*?)<\/a>|<td[^>]*class="result-snippet"[^>]*>([\s\S]*?)<\/td>)/g;
    let match;while((match=pattern.exec(html))&&results.length<8){let href=decodeHtml(match[1]),title=decodeHtml(match[2].replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim()),snippet=decodeHtml((match[3]||match[4]||"").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim());try{const u=new URL(href);if(u.hostname==="duckduckgo.com"&&u.searchParams.has("uddg"))href=decodeURIComponent(u.searchParams.get("uddg"));const parsed=new URL(href);if(!["http:","https:"].includes(parsed.protocol)||!title)continue;results.push({title,url:parsed.href,snippet})}catch{}}
    return json({query:q,provider:"DuckDuckGo HTML",results,notice:"نتایج زنده وب هستند؛ اعتبار و تاریخ هر منبع را پیش از استناد بررسی کنید."});
   }catch{return json({error:"جستجوی وب در دسترس نیست یا زمان پاسخ تمام شد."},502)}
