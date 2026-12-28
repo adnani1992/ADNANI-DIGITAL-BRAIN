@@ -48,6 +48,7 @@ test("home page returns Persian RTL interface", async () => {
   const csp = res.headers.get("content-security-policy");
   const nonce = csp.match(/script-src 'nonce-([^']+)'/)?.[1];
   assert.ok(nonce);
+  assert.match(csp, /media-src 'self' blob:/);
   assert.ok(html.includes('nonce="' + nonce + '"'));
   assert.doesNotMatch(csp, /script-src 'unsafe-inline'/);
 });
