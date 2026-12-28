@@ -1,43 +1,59 @@
 # Delivery status — 2026-12-29
 
-## Delivered
+## Deployed infrastructure
 
-- Public GitHub repository: https://github.com/adnani1992/ADNANI-DIGITAL-BRAIN
+- Public source repository: https://github.com/adnani1992/ADNANI-DIGITAL-BRAIN
 - Cloudflare Worker: `adnani-digital-brain`
-- Public app URL: https://adnani-digital-brain.tir140412.workers.dev
+- App URL: https://adnani-digital-brain.tir140412.workers.dev
 - Dedicated D1 database: `adnani-digital-brain-db`, EU jurisdiction, region EEUR.
-- D1 schema verified: conversations, messages, memories, tasks.
-- Worker bindings verified: D1 as `DB`, Workers AI as `AI`.
-- Private API access token stored as a Worker secret. Its value is intentionally not written to this repository.
-- Default model configured: `@cf/zai-org/glm-4.7-flash`.
-- Workers AI model API was tested successfully with a short Persian response request.
-- GitHub Actions Node 22 checks passed: `npm run check` and `npm test`.
+- D1 tables: conversations, messages, memories, tasks, app_settings.
+- Worker bindings: D1 as `DB`, Workers AI as `AI`.
+- Model: `@cf/zai-org/glm-4.7-flash`.
+- Workers AI model request previously succeeded for a short Persian response.
+- Latest Worker deployment includes the FLUX image endpoint and access-token rotation endpoint/UI.
+- Worker deployment and bindings were verified through Cloudflare's API.
 
-## Current app capabilities
+## Delivered application features
 
 - Persian RTL mobile-first web interface.
-- Seven specialist response profiles.
-- Authenticated chat API with D1 conversation and message persistence.
-- Conversation history list/restore endpoints and mobile UI.
-- User-managed memory create/list/search/delete API with delete control in the UI.
-- Health and model status endpoints.
-- OpenAI-compatible provider adapter and Workers AI adapter.
-- Explicit authenticated-session validation, request size limits, provider timeout, same-origin CORS policy, and fail-closed private routes.
+- Seven specialist role profiles.
+- Authenticated chat with D1 conversation/message persistence.
+- Conversation history list and restore.
+- User-managed memory create/list/search/delete.
+- Health/model status and authenticated session validation.
+- OpenAI-compatible provider adapter and Workers AI text adapter.
+- Authenticated FLUX.1 schnell image generation endpoint and mobile UI (model inference still needs live smoke test).
+- One-time access-token rotation: new token is generated in the browser session, only its SHA-256 digest is stored in D1, and the previous token is rejected after rotation.
+- Request-size bounds, provider timeout, same-origin CORS policy, and fail-closed private routes.
+
+## Verification
+
+- GitHub Actions Node 22: `npm run check` passed.
+- GitHub Actions Node 22: all 11 API/security/UI tests passed on commit `878f5abaac3eaafbbb38daa3cf79bc6da3125ac4`.
+- The current Worker deployment and D1/AI bindings were confirmed through Cloudflare API reads.
+- Independent HTTP/browser smoke test is still outstanding. The web retrieval environment could not open the workers.dev URL.
+- The Cloudflare management connector does not execute image/audio/video inference models, so the FLUX model response could not be independently smoke-tested from that connector.
+
+## Security action required
+
+A prior assistant response displayed the then-current access token in the chat. Treat that token as exposed. The Worker now includes a rotation control. Open the app, connect using the existing token, press **تعویض کلید دسترسی**, copy the newly generated key, and store it privately. Once this action succeeds, the previous key is invalidated. Do not post the new key in chat or commit it to GitHub.
 
 ## Not yet delivered
 
-- Independent browser-based end-to-end verification of the public URL.
-- User-visible conversation history and export.
-- Automatic/semantic memory retrieval.
-- Multi-agent planner with tools and human approval.
-- Image generation, audio transcription/TTS, and video job processing.
-- Queue-backed background jobs, isolated code execution, backups, alerts, and recovery drills.
-- Multi-user accounts and per-user access control.
+- Independent browser-based end-to-end verification.
+- Live FLUX inference verification from the deployed Worker.
+- Audio transcription and text-to-speech UI.
+- Video generation adapter/provider.
+- Bounded multi-agent orchestration with permissioned tools and human approval.
+- Queue-backed background jobs and isolated code execution.
+- Per-user accounts/tenant isolation, rate limits and abuse protection.
+- Backup/restore drill, alerts, dependency scanning, load testing and rollback exercise.
+- Conversation export and semantic memory retrieval.
 
-## Free-tier note
+## Free-tier constraints
 
-Cloudflare documents a free allocation of 10,000 Workers AI Neurons per day. Requests beyond the free allocation fail on the Workers Free plan; a paid plan is required for higher usage. The selected model is available on the Free plan, but capacity and model availability remain provider-controlled.
+Cloudflare Workers AI includes 10,000 Neurons per day on Workers Free. Requests beyond that daily allocation fail on the Free plan. FLUX.1 schnell is priced at 4.8 Neurons per 512x512 tile plus 9.6 Neurons per step. Audio and TTS models also consume Neurons; usage is not unlimited. Cloudflare controls model availability and quotas.
 
 ## Release gate
 
-This is a deployed, working foundation, not the complete multimodal digital brain. Do not label the full project production-complete until the remaining items above are implemented and the public URL, authenticated chat, memory persistence, and recovery behavior pass independent end-to-end tests.
+This is a deployed and tested foundation with text chat, persistence, memory, access-token rotation, and an image-generation adapter. It is not yet a complete production-ready multimodal digital brain. Do not label the full project complete until the outstanding live tests, audio/video services, orchestration, isolation, rate limiting, backup, and recovery work are completed.
