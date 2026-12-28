@@ -45,6 +45,11 @@ test("home page returns Persian RTL interface", async () => {
   assert.match(html, /font-size:16px;line-height:1\.7/);
   assert.match(html, /min-height:50px/);
   assert.match(html, /:focus-visible\{outline:3px/);
+  const csp = res.headers.get("content-security-policy");
+  const nonce = csp.match(/script-src 'nonce-([^']+)'/)?.[1];
+  assert.ok(nonce);
+  assert.ok(html.includes('nonce="' + nonce + '"'));
+  assert.doesNotMatch(csp, /script-src 'unsafe-inline'/);
 });
 
 test("chat route reads Workers AI chat-completion content and persists both sides", async () => {
