@@ -62,3 +62,20 @@ Cloudflare Workers AI includes 10,000 Neurons per day on Workers Free. Requests 
 ## Release gate
 
 This is a deployed and CI-tested foundation with text chat, persistence, memory, access-token rotation, bounded JSON export, and an image-generation adapter. It is not yet a complete production-ready multimodal digital brain. Do not label the full project complete until the outstanding live tests, audio/video services, orchestration, isolation, rate limiting, backup, and recovery work are completed.
+
+
+## Feature branch additions — 2026-12-29
+
+Branch: `feature/full-capabilities-free-first` (PR #7, draft; not deployed).
+
+- Invite-only accounts, PBKDF2 password hashes, hashed sessions and tenant-isolated conversations/memories.
+- Browser Persian speech recognition and speech synthesis where supported.
+- Independent role-prompt consensus (same configured model provider, not different vendors).
+- Optimized FLUX prompts and 8-step generation configuration.
+- Live web search adapter using DuckDuckGo HTML results, with source URLs and snippets; external availability is not guaranteed.
+- Tenant-isolated text document library for TXT/Markdown/CSV/JSON/XML (50 KB/document, 50 documents/account). PDF/DOCX extraction is not yet available.
+- Tenant-scoped task CRUD and status tracking.
+- Migration sequence for feature branch: apply `0003_multi_user_accounts.sql` then `0004_documents.sql` after a tested D1 backup.
+- Latest source CI previously passed for the account foundation. The first run including the new extension tests exposed one incorrect test assertion; the assertion has been corrected and a fresh full CI result is pending.
+- No production Worker deployment, D1 migration, PR merge, paid plan change, or billing change has been performed.
+- Server-side audio transcription/TTS, generative video, PDF/DOCX parsing, browser end-to-end testing, migration/restore rehearsal, and production rollout remain release gates.
