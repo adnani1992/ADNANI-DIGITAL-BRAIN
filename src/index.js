@@ -82,8 +82,8 @@ async function runModel(messages, env) {
   if (provider === "workers-ai") {
     if (!env.AI) throw new Error("اتصال Workers AI هنوز پیکربندی نشده است.");
     const model = env.WORKERS_AI_MODEL || "@cf/meta/llama-3.1-8b-instruct";
-    const result = await env.AI.run(model, { messages });
-    const text = result?.response || result?.result?.response;
+    const result = await env.AI.run(model, { messages, max_tokens: 512, temperature: 0.35 });
+    const text = result?.choices?.[0]?.message?.content || result?.response || result?.result?.response;
     if (!text) throw new Error("ارائه‌دهنده مدل پاسخ قابل‌استفاده نداد.");
     return { text, model };
   }
