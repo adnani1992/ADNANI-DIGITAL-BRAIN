@@ -10,18 +10,16 @@
 
 ## Worker configuration
 
-Bind D1 as `DB` using the database ID above.
+Bindings configured:
+- `DB`: the dedicated EU D1 database above.
+- `AI`: Workers AI.
+- `MODEL_PROVIDER=workers-ai`.
+- `WORKERS_AI_MODEL=@cf/zai-org/glm-4.7-flash`.
 
-Required Worker secrets:
-- `APP_ACCESS_TOKEN`: a high-entropy private access token.
-- `MODEL_API_KEY`: API key for the selected OpenAI-compatible provider (only needed for model responses).
+Secret configured:
+- `APP_ACCESS_TOKEN`: stored as a Cloudflare Worker secret, not in GitHub.
 
-Optional non-secret variables:
-- `MODEL_PROVIDER=openai-compatible`
-- `MODEL_BASE_URL=https://api.openai.com/v1`
-- `MODEL_NAME=gpt-4o-mini`
-
-For Workers AI, set `MODEL_PROVIDER=workers-ai`, configure the `AI` binding, and choose `WORKERS_AI_MODEL`.
+The current model is documented by Cloudflare as available on the Workers Free plan. Usage remains subject to Cloudflare's current daily quota, capacity, and model availability. An OpenAI-compatible provider can be enabled later by setting `MODEL_PROVIDER=openai-compatible`, `MODEL_BASE_URL`, `MODEL_NAME`, and the `MODEL_API_KEY` secret.
 
 ## Release verification checklist
 
