@@ -72,6 +72,8 @@ test("web search UI can hand source URLs and snippets to the assistant for cited
 
 test("logout and account switching clear the prior user's private workspace",()=>{
  assert.match(index,/function clearWorkspace\(\)/);
+ assert.match(index,/function clearMediaStudio\(\)/);
+ assert.match(index,/function clearWorkspace\(\)\{clearMediaStudio\(\)/);
  assert.match(index,/activeUserId&&activeUserId!==auth\.user\.id\)clearWorkspace\(\)/);
  assert.match(index,/activeUserId=null;\$\("token"\)\.value="";/);
  assert.match(index,/\$\("inviteOutput"\)\.textContent=""/);
