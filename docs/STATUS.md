@@ -18,6 +18,7 @@
 - Tenant-scoped conversations, messages, memories, documents and tasks.
 - Owner/admin controls for user status and invitation creation, listing and revocation.
 - Persian browser voice input/output where supported by the browser.
+- Local audio/video studio: audio/video file preview, microphone/camera recording, downloadable WebM/compatible browser output, maximum five minutes and 50 MB; no media upload to the Worker. Logout/account switch stops active capture and clears local media URLs.
 - Local media studio for audio/video preview and microphone/camera recording, with a 5-minute/50 MB cap and no server upload. Logout/account switching also stops capture and clears local media previews.
 - Independent researcher, software-engineer and security-auditor role prompts with synthesis. These use the same configured model provider; this is not multi-vendor consensus.
 - FLUX.1 schnell image generation with an AI prompt-optimization pass and up to 8 generation steps.
@@ -29,10 +30,11 @@
 
 ## Automated verification
 
-- Latest code test commit: `47148169badcc1373d6b06f8c2d460d9d3120c0d`.
-- GitHub Actions on that commit: `npm run check`, all Node tests, and `python3 tests/migration_smoke.py` passed.
+- Latest verified feature head: `6ab148b783917e7a47e622ba6c9004da329433ff`.
+- GitHub Actions run `52412561508` completed successfully: `npm run check`, `npm test` (47 passed, 0 failed), and `python3 tests/migration_smoke.py` all passed.
+- Tests include local media UI/recording bounds, web-search parsing, document API limits and tenant ownership, task ownership, auth and CSP checks.
 - The migration smoke test runs all four SQL migrations against a fresh SQLite database.
-- Documentation-only commits after that code test are awaiting their own CI confirmation.
+- Verification is automated source/API mock testing and a fresh SQLite migration test; it does not replace real browser and remote Cloudflare staging tests.
 - Tests are primarily source/API mock tests plus a fresh SQLite migration test. They do not replace a real browser session or a remote Cloudflare staging test.
 
 ## Live production database inspection (read-only)
