@@ -14,7 +14,7 @@ A Persian-first, modular digital assistant platform. This repository is independ
 - Specialist agent profiles plus optional real multi-agent consensus: researcher, software engineer, and security auditor analyze independently, followed by a synthesis pass.
 - Browser-native Persian voice input and spoken assistant replies where supported by the browser.
 - Image prompt optimization before FLUX.1 schnell generation, with style presets and up to 8 supported generation steps.
-- Live web search adapter using DuckDuckGo HTML results, with source URLs and snippets; external availability is not guaranteed.
+- Live web search adapter using DuckDuckGo HTML results, with source URLs and snippets plus a one-tap handoff to assistant synthesis with source-link instructions; external availability is not guaranteed.
 - Per-user text document library for TXT, Markdown, CSV, JSON, and XML (up to 50 KB per document and 50 documents per account), including a one-tap handoff to assistant analysis.
 - Per-user project task tracking with create, list, status update, and delete operations.
 - Health, model, and agent discovery endpoints.
@@ -129,7 +129,7 @@ Latest feature-branch CI scope: multi-user isolation, Persian browser voice, opt
 
 ## Added in feature branch 0.3.0
 
-- Live web search through DuckDuckGo HTML results, returning source titles, links, and snippets. Search availability depends on the external provider.
+- Live web search through DuckDuckGo HTML results, returning source titles, links, and snippets, with a one-tap handoff to the assistant for source-linked synthesis. Search availability depends on the external provider.
 - Per-user text document library for TXT, Markdown, CSV, JSON, and XML. Each document is bounded to 50 KB and isolated by user. PDF and DOCX extraction are not included yet.
 - Per-user task tracking with create, list, status update, and delete operations.
 - These capabilities are implemented on `feature/full-capabilities-free-first`; migration `0004_documents.sql` must be applied before enabling the branch. They are not deployed to production.
