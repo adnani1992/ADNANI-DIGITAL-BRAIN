@@ -324,3 +324,40 @@ test("access key UI lets the user enter and confirm their own key", async () => 
   assert.match(html, /رمز جدید ثبت شد/);
   assert.doesNotMatch(html, /id="rotateToken"/);
 });
+
+test("consensus mode runs three specialist analyses and a synthesis", async () => {
+  let modelCalls = 0;
+  const db = {
+    prepare() {
+      return {
+        bind() {
+          return {
+            first: async () => null,
+            all: async () => ({ results: [] }),
+            run: async () => ({ success: true })
+          };
+        }
+      };
+    }
+  };
+  const env = {
+    APP_ACCESS_TOKEN: "consensus-token",
+    MODEL_PROVIDER: "workers-ai",
+    WORKERS_AI_MODEL: "@cf/zai-org/glm-4.7-flash",
+    DB: db,
+    AI: { run: async () => {
+      modelCalls++;
+      return { choices: [{ message: { content: "گزارش تخصصی " + modelCalls } }] };
+    } }
+  };
+  const res = await handleRequest(req("/api/chat", {
+    method: "POST",
+    headers: { Authorization: "Bearer consensus-token", "Content-Type": "application/json" },
+    body: JSON.stringify({ message: "این معماری را ارزیابی کن", agentId: "consensus" })
+  }), env);
+  const data = await res.json();
+  assert.equal(res.status, 200);
+  assert.equal(modelCalls, 4);
+  assert.match(data.model, /3\/3 specialists \+ synthesis/);
+  assert.match(data.reply, /گزارش تخصصی 4/);
+});
