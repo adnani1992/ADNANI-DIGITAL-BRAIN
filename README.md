@@ -41,18 +41,24 @@ The production database is a dedicated D1 database named `adnani-digital-brain-d
 
 Worker name: `adnani-digital-brain`
 
-Required Worker binding:
+Required Worker bindings:
 - `DB`: D1 database `adnani-digital-brain-db`
+- `AI`: Workers AI binding
 
-Required secrets:
-- `APP_ACCESS_TOKEN`: a long random access token for the private API.
-- `MODEL_API_KEY`: API key for the selected OpenAI-compatible model provider (only needed for model responses).
+Required secret:
+- `APP_ACCESS_TOKEN`: a high-entropy access token for the private API.
 
-Optional non-secret variables:
+Active model configuration:
+- `MODEL_PROVIDER=workers-ai`
+- `WORKERS_AI_MODEL=@cf/zai-org/glm-4.7-flash` (selected from Cloudflare's documented free-plan model availability)
+
+Optional OpenAI-compatible provider configuration:
+- `MODEL_PROVIDER=openai-compatible`
 - `MODEL_BASE_URL`: provider API base URL, default `https://api.openai.com/v1`.
-- `MODEL_NAME`: model identifier, default `gpt-4o-mini`.
-- `MODEL_PROVIDER`: `openai-compatible` (default) or `workers-ai`.
-- `WORKERS_AI_MODEL`: Workers AI model identifier when that binding is configured.
+- `MODEL_NAME`: provider model identifier.
+- `MODEL_API_KEY`: provider API key stored only as a Worker secret.
+
+Workers AI free-plan quotas and model availability are controlled by Cloudflare and can change.
 
 Never commit credentials. The public repository contains source code only.
 
