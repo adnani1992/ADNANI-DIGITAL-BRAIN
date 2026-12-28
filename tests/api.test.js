@@ -42,6 +42,9 @@ test("home page returns Persian RTL interface", async () => {
   assert.equal(res.status, 200);
   assert.match(html, /dir="rtl"/);
   assert.match(html, /ADNANI DIGITAL BRAIN/);
+  assert.match(html, /font-size:16px;line-height:1\.7/);
+  assert.match(html, /min-height:50px/);
+  assert.match(html, /:focus-visible\{outline:3px/);
 });
 
 test("chat route reads Workers AI chat-completion content and persists both sides", async () => {
