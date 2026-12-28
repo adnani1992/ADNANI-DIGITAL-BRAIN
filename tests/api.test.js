@@ -369,7 +369,7 @@ test("consensus mode runs three specialist analyses and a synthesis", async () =
 test("document list is tenant-scoped for an authenticated owner", async () => {
   let query = "";
   let bound = [];
-  const db = { prepare(sql) { query = sql; return { bind(...params) { bound = params; return { all: async () => ({ results: [{ id: "doc-1", name: "notes.txt" }] }) }; } }; } };
+  const db = { prepare(sql) { query = sql; return { bind(...params) { bound = params; return { first: async () => null, all: async () => ({ results: [{ id: "doc-1", name: "notes.txt" }] }) }; } }; } };
   const res = await handleRequest(req("/api/documents", { headers: { Authorization: "Bearer owner-token" } }), { APP_ACCESS_TOKEN: "owner-token", DB: db });
   const data = await res.json();
   assert.equal(res.status, 200);
@@ -399,7 +399,7 @@ test("document creation validates and stores the current tenant ID", async () =>
 test("task list is tenant-scoped for the authenticated account", async () => {
   let query = "";
   let bound = [];
-  const db = { prepare(sql) { query = sql; return { bind(...params) { bound = params; return { all: async () => ({ results: [] }) }; } }; } };
+  const db = { prepare(sql) { query = sql; return { bind(...params) { bound = params; return { first: async () => null, all: async () => ({ results: [] }) }; } }; } };
   const res = await handleRequest(req("/api/tasks", { headers: { Authorization: "Bearer owner-token" } }), { APP_ACCESS_TOKEN: "owner-token", DB: db });
   assert.equal(res.status, 200);
   assert.match(query, /FROM tasks WHERE user_id=\?/);
@@ -409,6 +409,7 @@ test("task list is tenant-scoped for the authenticated account", async () => {
 test("admin can list and revoke invitation codes without reading token hashes", async () => {
   const calls = [];
   const db = { prepare(sql) { return { bind(...params) { return {
+    first: async () => null,
     all: async () => { calls.push({ sql, params }); return { results: [{ id: "123e4567-e89b-12d3-a456-426614174000", uses: 0, max_uses: 1 }] }; },
     run: async () => { calls.push({ sql, params }); return { meta: { changes: 1 } }; }
   }; } }; } };
