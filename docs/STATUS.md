@@ -10,7 +10,8 @@
 - Worker bindings: D1 as `DB`, Workers AI as `AI`.
 - Model: `@cf/zai-org/glm-4.7-flash`.
 - Workers AI model request previously succeeded for a short Persian response.
-- Latest Worker deployment includes the FLUX image endpoint and access-token rotation endpoint/UI.
+- Latest Worker deployment includes the FLUX image endpoint, access-token rotation endpoint/UI, and authenticated JSON data export endpoint/UI.
+- Latest deployment ID: `d6d9cb14-092e-4c55-a41f-04a2d44afc1c` (100% traffic); Worker version ID: `84468dc0-23b9-4210-a9e0-f98886567a51`.
 - Worker deployment and bindings were verified through Cloudflare's API.
 
 ## Delivered application features
@@ -30,7 +31,8 @@
 ## Verification
 
 - GitHub Actions Node 22: `npm run check` passed.
-- GitHub Actions Node 22: all 13 API/security/UI tests passed on commit `c0bf06d9f070158dd48a56779ddea02e5a4c7aa6` (`npm run check` and `npm test`).
+- GitHub Actions Node 22: all 13 baseline API/security/UI tests passed on commit `c0bf06d9f070158dd48a56779ddea02e5a4c7aa6` (`npm run check` and `npm test`).
+- After authenticated export was added, CI passed on PR #1: `npm run check` and all 15 tests passed (15/15); merged commit `84733c9d686fa9c2607d7f59e26a7eea13f03ddf`.
 - The current Worker deployment and D1/AI bindings were confirmed through Cloudflare API reads.
 - Independent HTTP/browser smoke test is still outstanding. The web retrieval environment could not open the workers.dev URL.
 - The Cloudflare management connector does not execute image/audio/video inference models, so the FLUX model response could not be independently smoke-tested from that connector.
@@ -41,15 +43,16 @@ A prior assistant response displayed the then-current access token in the chat. 
 
 ## Not yet delivered
 
-- Independent browser-based end-to-end verification.
+- Independent browser-based end-to-end verification (public URL could not be opened from the available verification environment).
 - Live FLUX inference verification from the deployed Worker.
+- Restore/import workflow for exported JSON backups; current export is download-only.
 - Audio transcription and text-to-speech UI.
 - Video generation adapter/provider.
 - Bounded multi-agent orchestration with permissioned tools and human approval.
 - Queue-backed background jobs and isolated code execution.
 - Per-user accounts/tenant isolation and broader abuse protection (chat/image fixed-window rate limits are implemented).
 - Backup/restore drill, alerts, dependency scanning, load testing and rollback exercise.
-- Conversation export and semantic memory retrieval.
+- Semantic memory retrieval (conversation and memory export is now implemented).
 
 ## Free-tier constraints
 
@@ -57,4 +60,4 @@ Cloudflare Workers AI includes 10,000 Neurons per day on Workers Free. Requests 
 
 ## Release gate
 
-This is a deployed and tested foundation with text chat, persistence, memory, access-token rotation, and an image-generation adapter. It is not yet a complete production-ready multimodal digital brain. Do not label the full project complete until the outstanding live tests, audio/video services, orchestration, isolation, rate limiting, backup, and recovery work are completed.
+This is a deployed and CI-tested foundation with text chat, persistence, memory, access-token rotation, bounded JSON export, and an image-generation adapter. It is not yet a complete production-ready multimodal digital brain. Do not label the full project complete until the outstanding live tests, audio/video services, orchestration, isolation, rate limiting, backup, and recovery work are completed.
