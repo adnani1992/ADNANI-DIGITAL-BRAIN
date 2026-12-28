@@ -56,3 +56,9 @@ test("user export includes tenant-scoped documents and project tasks",()=>{
  assert.match(index,/documents: documentRows/);
  assert.match(index,/tasks: taskRows/);
 });
+
+test("external search response is read through a bounded streaming reader",()=>{
+ assert.match(ext,/async function readLimitedText\(response,maxBytes\)/);
+ assert.match(ext,/await readLimitedText\(response,900000\)/);
+ assert.match(ext,/await reader\.cancel\(\)/);
+});
