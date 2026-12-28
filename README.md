@@ -5,7 +5,7 @@ A Persian-first, modular digital assistant platform. This repository is independ
 ## Current implementation
 
 - Cloudflare Worker API with a mobile-first Persian RTL interface.
-- D1 persistence for conversations, messages, memories, and task records.
+- D1 persistence for conversations, messages, memories, task records, and hashed access-token rotation metadata.
 - Bearer-token protection for private API routes.
 - OpenAI-compatible model gateway with configurable provider URL/model; optional Workers AI adapter.
 - Specialist agent profiles with explicit roles and prompts.
@@ -65,9 +65,11 @@ Never commit credentials. The public repository contains source code only.
 ## Security model
 
 - API routes that read or mutate user data require a bearer token.
-- The token is held in the browser tab memory and is not written to local storage.
+- The token is held in browser-tab memory and is not written to local storage. A user can rotate it in the UI; after rotation only a SHA-256 digest is stored in D1 and the previous token is rejected.
 - Health, model metadata, and public agent descriptions do not expose secrets or user data.
 - The model router sends conversation content only to the provider configured by the operator.
+- Image generation uses the Cloudflare-hosted FLUX.1 schnell model through the Workers AI binding; generation is authenticated and prompt length is bounded.
+- Workers AI includes 10,000 Neurons per day on the Free plan. Usage beyond that daily allocation is unavailable on Workers Free; paid usage is billed separately. Model costs differ.
 - Code execution, shell access, external tool actions, and autonomous infrastructure changes are not enabled in this baseline.
 - Provider calls have a timeout and bounded input size.
 
@@ -78,6 +80,8 @@ Never commit credentials. The public repository contains source code only.
 - `GET /api/agents`
 - `GET /api/auth/check` (authenticated)
 - `POST /api/chat`
+- `POST /api/auth/rotate` (authenticated, one-time token rotation)
+- `POST /api/image` (authenticated FLUX image generation)
 - `GET /api/conversations`
 - `GET /api/conversations/:id`
 - `GET /api/memory`
