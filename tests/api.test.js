@@ -43,3 +43,42 @@ test("home page returns Persian RTL interface", async () => {
   assert.match(html, /dir="rtl"/);
   assert.match(html, /ADNANI DIGITAL BRAIN/);
 });
+
+test("chat route reads Workers AI chat-completion content and persists both sides", async () => {
+  const calls = [];
+  const db = {
+    prepare(sql) {
+      return {
+        bind(...params) {
+          return {
+            first: async () => null,
+            all: async () => ({ results: [] }),
+            run: async () => { calls.push({ sql, params }); return { success: true }; }
+          };
+        }
+      };
+    }
+  };
+  const env = {
+    APP_ACCESS_TOKEN: "valid-token",
+    DB: db,
+    MODEL_PROVIDER: "workers-ai",
+    WORKERS_AI_MODEL: "@cf/zai-org/glm-4.7-flash",
+    AI: {
+      run: async (model, input) => {
+        assert.equal(model, "@cf/zai-org/glm-4.7-flash");
+        assert.equal(input.max_tokens, 512);
+        return { choices: [{ message: { content: "پاسخ آزمایشی مدل" } }] };
+      }
+    }
+  };
+  const res = await handleRequest(req("/api/chat", {
+    method: "POST",
+    headers: { Authorization: "Bearer valid-token", "Content-Type": "application/json" },
+    body: JSON.stringify({ message: "سلام", agentId: "general" })
+  }), env);
+  const data = await res.json();
+  assert.equal(res.status, 200);
+  assert.equal(data.reply, "پاسخ آزمایشی مدل");
+  assert.ok(calls.filter(c => c.sql.includes("INSERT INTO messages")).length === 2);
+});
