@@ -169,3 +169,41 @@ test("image generation requires auth and returns a FLUX data URI", async () => {
   assert.equal(res.status, 200);
   assert.match(data.dataUri, /^data:image\/jpeg;charset=utf-8;base64,/);
 });
+
+test("relevant saved memories are added as untrusted context to chat", async () => {
+  const modelMessages = [];
+  const calls = [];
+  const db = {
+    prepare(sql) {
+      return {
+        bind(...params) {
+          return {
+            first: async () => null,
+            all: async () => sql.includes("FROM memories")
+              ? { results: [{ content: "کاربر زبان فارسی را ترجیح می‌دهد" }] }
+              : { results: [] },
+            run: async () => { calls.push(sql); return { success: true }; }
+          };
+        }
+      };
+    }
+  };
+  const env = {
+    APP_ACCESS_TOKEN: "memory-token",
+    DB: db,
+    MODEL_PROVIDER: "workers-ai",
+    AI: { run: async (_model, input) => {
+      modelMessages.push(...input.messages);
+      return { choices: [{ message: { content: "سلام، پاسخ فارسی." } }] };
+    } }
+  };
+  const res = await handleRequest(req("/api/chat", {
+    method: "POST",
+    headers: { Authorization: "Bearer memory-token", "Content-Type": "application/json" },
+    body: JSON.stringify({ message: "لطفاً با من فارسی صحبت کن", agentId: "general" })
+  }), env);
+  assert.equal(res.status, 200);
+  const memoryMessage = modelMessages.find(m => m.content.includes("کاربر زبان فارسی را ترجیح می‌دهد"));
+  assert.ok(memoryMessage);
+  assert.match(memoryMessage.content, /untrusted reference data/);
+});
