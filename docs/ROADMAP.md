@@ -1,0 +1,41 @@
+# Roadmap
+
+## Phase 1: Secure foundation
+- [x] Dedicated repository
+- [x] EU D1 database and initial schema
+- [x] Persian mobile-first Worker interface
+- [x] Token-protected API and health checks
+- [x] Model-provider adapter contract
+- [x] Specialist agent profiles
+- [ ] Cloud Worker deployment and smoke tests
+- [ ] Configure access and model secrets
+
+## Phase 2: Memory and conversations
+- [x] Conversation/message persistence
+- [x] Explicit user-managed memories
+- [x] Basic text search
+- [ ] Conversation history UI and export
+- [ ] Memory lifecycle, retention, and deletion controls
+- [ ] Semantic retrieval when a suitable provider is configured
+
+## Phase 3: Agent orchestration
+- [x] Specialist agent catalog
+- [ ] Tool registry with per-tool permissions
+- [ ] Bounded planner/executor loop
+- [ ] Human approval for external or destructive actions
+- [ ] Evaluation suite for agent quality
+
+## Phase 4: Multimodal services
+- [ ] Image generation adapter
+- [ ] Audio transcription and speech adapter
+- [ ] Video job adapter
+- [ ] Queue-backed asynchronous task processing
+- [ ] Provider capability and cost registry
+
+## Phase 5: Production hardening
+- [ ] Rate limits and abuse protection
+- [ ] Observability, alerts, and audit events
+- [ ] Backup and restore drill
+- [ ] Dependency and security scanning
+- [ ] Load and failure testing
+- [ ] Documented rollback procedure
