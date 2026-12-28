@@ -408,11 +408,7 @@ test("task list is tenant-scoped for the authenticated account", async () => {
 
 test("admin can list and revoke invitation codes without reading token hashes", async () => {
   const calls = [];
-  const db = { prepare(sql) { return { bind(...params) { return {
-    first: async () => null,
-    all: async () => { calls.push({ sql, params }); return { results: [{ id: "123e4567-e89b-12d3-a456-426614174000", uses: 0, max_uses: 1 }] }; },
-    run: async () => { calls.push({ sql, params }); return { meta: { changes: 1 } }; }
-  }; } }; } };
+  const db = { prepare(sql) { const result = { first: async () => null, all: async () => { calls.push({ sql, params: [] }); return { results: [{ id: "123e4567-e89b-12d3-a456-426614174000", uses: 0, max_uses: 1 }] }; }, run: async () => { calls.push({ sql, params: [] }); return { meta: { changes: 1 } }; } }; return { ...result, bind(...params) { return { ...result, run: async () => { calls.push({ sql, params }); return { meta: { changes: 1 } }; } }; } }; } };
   const headers = { Authorization: "Bearer owner-token" };
   const listed = await handleRequest(req("/api/admin/invites", { headers }), { APP_ACCESS_TOKEN: "owner-token", DB: db });
   assert.equal(listed.status, 200);
