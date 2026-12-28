@@ -149,6 +149,39 @@ test("access token rotation invalidates the old token and stores only a SHA-256 
   assert.equal(newCheck.status, 200);
 });
 
+test("user-selected access key requires confirmation, stores only a digest, and invalidates the old key", async () => {
+  let storedDigest = null;
+  const db = {
+    prepare(sql) {
+      return {
+        bind(...params) {
+          return {
+            first: async () => storedDigest ? { value: storedDigest } : null,
+            run: async () => { if (sql.includes("INSERT INTO app_settings")) storedDigest = params[1]; return { success: true }; }
+          };
+        }
+      };
+    }
+  };
+  const env = { APP_ACCESS_TOKEN: "old-user-key", DB: db };
+  const headers = { Authorization: "Bearer old-user-key", "Content-Type": "application/json" };
+  const weak = await handleRequest(req("/api/auth/change", { method: "POST", headers, body: JSON.stringify({ newToken: "short", confirmToken: "short" }) }), env);
+  assert.equal(weak.status, 400);
+  const mismatch = await handleRequest(req("/api/auth/change", { method: "POST", headers, body: JSON.stringify({ newToken: "a-secure-custom-key-123", confirmToken: "different-custom-key" }) }), env);
+  assert.equal(mismatch.status, 400);
+  const changed = await handleRequest(req("/api/auth/change", { method: "POST", headers, body: JSON.stringify({ newToken: "my-own-secure-key-123456", confirmToken: "my-own-secure-key-123456" }) }), env);
+  const data = await changed.json();
+  assert.equal(changed.status, 200);
+  assert.equal(data.changed, true);
+  assert.equal(typeof data.token, "undefined");
+  assert.notEqual(storedDigest, "my-own-secure-key-123456");
+  assert.equal(storedDigest.length, 64);
+  const oldCheck = await handleRequest(req("/api/auth/check", { headers: { Authorization: "Bearer old-user-key" } }), env);
+  assert.equal(oldCheck.status, 401);
+  const newCheck = await handleRequest(req("/api/auth/check", { headers: { Authorization: "Bearer my-own-secure-key-123456" } }), env);
+  assert.equal(newCheck.status, 200);
+});
+
 test("image generation requires auth and returns a FLUX data URI", async () => {
   const db = { prepare() { return { bind() { return { first: async () => null }; } }; } };
   const env = {
@@ -270,9 +303,11 @@ test("authenticated data export returns bounded conversations, messages, and mem
 });
 
 
-test("token rotation UI offers a visible field and downloadable key backup", async () => {
+test("access key UI lets the user enter and confirm their own key", async () => {
   const res = await handleRequest(req("/"));
   const html = await res.text();
-  assert.match(html, /id="downloadNewToken"/);
-  assert.match(html, /adnani-digital-brain-access-key\.txt/);
+  assert.match(html, /id="newAccessKey"/);
+  assert.match(html, /id="confirmAccessKey"/);
+  assert.match(html, /id="saveAccessKey"/);
+  assert.doesNotMatch(html, /id="rotateToken"/);
 });
