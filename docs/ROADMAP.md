@@ -17,7 +17,7 @@
 - [x] Explicit user-managed memories
 - [x] Basic text search and automatic lexical memory retrieval
 - [x] Conversation history list and restore UI
-- [ ] Conversation export
+- [x] Authenticated bounded JSON export of conversations, messages, and memories.
 - [x] Memory deletion controls
 - [ ] Memory retention policy and semantic retrieval
 - [ ] Semantic retrieval when a suitable provider is configured
