@@ -47,3 +47,12 @@ test("admin invitation list never exposes invite hashes and supports revocation"
  assert.match(index,/inviteRevokeMatch=path\.match\(\/\^\\\/api\\\/admin\\\/invites/);
  assert.match(index,/async function loadAdminInvites\(/);
 });
+
+test("user export includes tenant-scoped documents and project tasks",()=>{
+ assert.match(index,/documents, tasks\] = await Promise\.all\(\[/);
+ assert.match(index,/FROM documents WHERE user_id = \?/);
+ assert.match(index,/FROM tasks WHERE user_id = \?/);
+ assert.match(index,/version: 2/);
+ assert.match(index,/documents: documentRows/);
+ assert.match(index,/tasks: taskRows/);
+});
