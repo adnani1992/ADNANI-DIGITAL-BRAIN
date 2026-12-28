@@ -29,7 +29,7 @@
 - [ ] Evaluation suite for agent quality
 
 ## Phase 4: Multimodal services
-- [ ] Image generation adapter
+- [x] Authenticated FLUX image generation adapter and mobile UI
 - [ ] Audio transcription and speech adapter
 - [ ] Video job adapter
 - [ ] Queue-backed asynchronous task processing
@@ -37,6 +37,7 @@
 
 ## Phase 5: Production hardening
 - [ ] Rate limits and abuse protection
+- [x] One-time access-token rotation with SHA-256 digest storage
 - [ ] Observability, alerts, and audit events
 - [ ] Backup and restore drill
 - [ ] Dependency and security scanning
