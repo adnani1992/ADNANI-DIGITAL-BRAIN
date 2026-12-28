@@ -263,8 +263,10 @@ test("chat is not blocked by an artificial application-level request quota", asy
   };
   const env = {
     APP_ACCESS_TOKEN: "rate-token",
+    MODEL_PROVIDER: "workers-ai",
+    WORKERS_AI_MODEL: "@cf/zai-org/glm-4.7-flash",
     DB: db,
-    AI: { run: async () => { modelCalls++; return { choices: [{ message: { content: "should not run" } }] }; } }
+    AI: { run: async () => { modelCalls++; return { choices: [{ message: { content: "پاسخ آزمایشی" } }] }; } }
   };
   const res = await handleRequest(req("/api/chat", {
     method: "POST",
