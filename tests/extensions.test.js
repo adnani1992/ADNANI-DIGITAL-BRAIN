@@ -63,3 +63,9 @@ test("external search response is read through a bounded streaming reader",()=>{
  assert.match(ext,/await readLimitedText\(response,900000\)/);
  assert.match(ext,/await reader\.cancel\(\)/);
 });
+
+test("web search UI can hand source URLs and snippets to the assistant for cited synthesis",()=>{
+ assert.match(index,/ارسال منابع برای تحلیل دستیار/);
+ assert.match(index,/item\.url/);
+ assert.match(index,/برای هر ادعا لینک منبع را درج کن/);
+});
