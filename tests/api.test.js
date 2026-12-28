@@ -309,7 +309,10 @@ test("authenticated data export returns bounded conversations, messages, and mem
   assert.equal(data.conversations.length, 1);
   assert.equal(data.messages.length, 1);
   assert.equal(data.memories.length, 1);
-  assert.deepEqual(data.truncated, { conversations: false, messages: false, memories: false });
+  assert.equal(data.documents.length, 0);
+  assert.equal(data.tasks.length, 0);
+  assert.equal(data.version, 2);
+  assert.deepEqual(data.truncated, { conversations: false, messages: false, memories: false, documents: false, tasks: false });
   assert.match(res.headers.get("content-disposition"), /attachment/);
 });
 
