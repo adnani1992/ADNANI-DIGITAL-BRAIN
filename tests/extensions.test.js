@@ -76,3 +76,14 @@ test("logout and account switching clear the prior user's private workspace",()=
  assert.match(index,/activeUserId=null;\$\("token"\)\.value="";/);
  assert.match(index,/\$\("inviteOutput"\)\.textContent=""/);
 });
+
+test("local media studio supports browser playback and bounded recording without server upload",()=>{
+ assert.match(index,/id="mediaFile"/);
+ assert.match(index,/id="recordAudio"/);
+ assert.match(index,/id="recordVideo"/);
+ assert.match(index,/navigator\.mediaDevices\?\.getUserMedia/);
+ assert.match(index,/new MediaRecorder\(mediaStream\)/);
+ assert.match(index,/mediaBytes>50\*1024\*1024/);
+ assert.match(index,/setTimeout\(\(\)=>\{notice\("حداکثر زمان ضبط ۵ دقیقه است\."/);
+ assert.doesNotMatch(index,/api\(["']\/api\/media/);
+});
