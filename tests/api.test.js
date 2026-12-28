@@ -207,3 +207,33 @@ test("relevant saved memories are added as untrusted context to chat", async () 
   assert.ok(memoryMessage);
   assert.match(memoryMessage.content, /untrusted reference data/);
 });
+
+test("chat rate limit rejects excess requests before calling the model", async () => {
+  let modelCalls = 0;
+  const db = {
+    prepare(sql) {
+      return {
+        bind() {
+          return {
+            first: async () => sql.includes("INSERT INTO rate_limits") ? { count: 21 } : null,
+            all: async () => ({ results: [] }),
+            run: async () => ({ success: true })
+          };
+        }
+      };
+    }
+  };
+  const env = {
+    APP_ACCESS_TOKEN: "rate-token",
+    DB: db,
+    AI: { run: async () => { modelCalls++; return { choices: [{ message: { content: "should not run" } }] }; } }
+  };
+  const res = await handleRequest(req("/api/chat", {
+    method: "POST",
+    headers: { Authorization: "Bearer rate-token", "Content-Type": "application/json", "CF-Connecting-IP": "203.0.113.8" },
+    body: JSON.stringify({ message: "سلام" })
+  }), env);
+  assert.equal(res.status, 429);
+  assert.equal(modelCalls, 0);
+  assert.equal(res.headers.get("retry-after"), "60");
+});
