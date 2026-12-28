@@ -433,7 +433,7 @@ export async function handleRequest(request, env = {}) {
     const nonceBytes = crypto.getRandomValues(new Uint8Array(16));
     const nonce = btoa(String.fromCharCode(...nonceBytes));
     const html = HTML.replace("<script>", '<script nonce="' + nonce + '">');
-    const csp = "default-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'nonce-" + nonce + "'; object-src 'none'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
+    const csp = "default-src 'self'; connect-src 'self'; img-src 'self' data:; media-src 'self' blob:; style-src 'unsafe-inline'; script-src 'nonce-" + nonce + "'; object-src 'none'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
     return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer", "content-security-policy": csp } });
   }
   if (url.pathname.startsWith("/api/")) {
