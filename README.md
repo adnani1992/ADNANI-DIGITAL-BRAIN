@@ -116,3 +116,12 @@ Source and database schema are the first delivery milestone. A deployed URL is o
 
 
 Latest feature-branch CI scope: multi-user isolation, Persian browser voice, optimized image generation, and specialist consensus mode.
+
+
+## Added in feature branch 0.3.0
+
+- Live web search through DuckDuckGo HTML results, returning source titles, links, and snippets. Search availability depends on the external provider.
+- Per-user text document library for TXT, Markdown, CSV, JSON, and XML. Each document is bounded to 50 KB and isolated by user. PDF and DOCX extraction are not included yet.
+- Per-user task tracking with create, list, status update, and delete operations.
+- These capabilities are implemented on `feature/full-capabilities-free-first`; migration `0004_documents.sql` must be applied before enabling the branch. They are not deployed to production.
+- No video generation or server-side audio transcription/TTS is claimed. Browser speech is only available where the browser provides it. Generative video is not included in this free-first build.
