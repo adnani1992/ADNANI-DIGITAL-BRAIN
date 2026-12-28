@@ -82,3 +82,28 @@ test("chat route reads Workers AI chat-completion content and persists both side
   assert.equal(data.reply, "پاسخ آزمایشی مدل");
   assert.ok(calls.filter(c => c.sql.includes("INSERT INTO messages")).length === 2);
 });
+
+test("conversation history endpoints require auth and return saved messages", async () => {
+  const conversationId = "123e4567-e89b-12d3-a456-426614174000";
+  const db = {
+    prepare(sql) {
+      return {
+        bind() {
+          return {
+            first: async () => ({ id: conversationId, title: "گفتگوی آزمایشی", agent_id: "general" }),
+            all: async () => ({ results: sql.includes("SELECT id,title") ? [{ id: conversationId, title: "گفتگوی آزمایشی", agent_id: "general" }] : [{ role: "user", content: "سلام", model: null }] })
+          };
+        }
+      };
+    }
+  };
+  const env = { APP_ACCESS_TOKEN: "valid-token", DB: db };
+  const headers = { Authorization: "Bearer valid-token" };
+  const list = await handleRequest(req("/api/conversations", { headers }), env);
+  assert.equal(list.status, 200);
+  assert.equal((await list.json()).conversations.length, 1);
+  const detail = await handleRequest(req("/api/conversations/" + conversationId, { headers }), env);
+  const data = await detail.json();
+  assert.equal(detail.status, 200);
+  assert.equal(data.messages[0].content, "سلام");
+});
