@@ -83,6 +83,7 @@ Never commit credentials. The public repository contains source code only.
 - `POST /api/chat`
 - `POST /api/auth/rotate` (authenticated, one-time token rotation)
 - `POST /api/image` (authenticated FLUX image generation)
+- `GET /api/export` (authenticated, bounded JSON backup of conversations/messages/memories; reports truncation)
 - `GET /api/conversations`
 - `GET /api/conversations/:id`
 - `GET /api/memory`
