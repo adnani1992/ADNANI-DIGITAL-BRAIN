@@ -387,13 +387,13 @@ test("document creation validates and stores the current tenant ID", async () =>
   const res = await handleRequest(req("/api/documents", {
     method: "POST",
     headers: { Authorization: "Bearer owner-token", "Content-Type": "application/json" },
-    body: JSON.stringify({ name: "notes.txt", mimeType: "text/plain", content: "private notes" })
+    body: JSON.stringify({ name: "notes.txt", mimeType: "text/plain", content: "  private notes  " })
   }), { APP_ACCESS_TOKEN: "owner-token", DB: db });
   const data = await res.json();
   assert.equal(res.status, 201);
   assert.equal(data.saved, true);
   assert.match(calls[0].sql, /INSERT INTO documents\(id,user_id/);
-  assert.equal(calls[0].params[1], "owner");
+  assert.equal(calls[0].params[1], "owner");\n  assert.equal(calls[0].params[4], "  private notes  ");
 });
 
 test("task list is tenant-scoped for the authenticated account", async () => {
@@ -422,4 +422,14 @@ test("admin can list and revoke invitation codes without reading token hashes", 
   assert.equal(revoked.status, 200);
   assert.equal((await revoked.json()).revoked, true);
   assert.match(calls[1].sql, /UPDATE invite_codes SET revoked_at/);
+});
+
+test("document API rejects content above the hard limit instead of silently truncating", async () => {
+  const db = { prepare() { return { bind() { return { first: async () => null }; } }; } };
+  const res = await handleRequest(req("/api/documents", {
+    method: "POST",
+    headers: { Authorization: "Bearer owner-token", "Content-Type": "application/json" },
+    body: JSON.stringify({ name: "large.txt", mimeType: "text/plain", content: "x".repeat(50001) })
+  }), { APP_ACCESS_TOKEN: "owner-token", DB: db });
+  assert.equal(res.status, 413);
 });
