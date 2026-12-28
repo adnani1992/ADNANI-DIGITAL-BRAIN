@@ -18,7 +18,7 @@
 - Tenant-scoped conversations, messages, memories, documents and tasks.
 - Owner/admin controls for user status and invitation creation, listing and revocation.
 - Persian browser voice input/output where supported by the browser.
-- Local media studio for audio/video preview and microphone/camera recording, with a 5-minute/50 MB cap and no server upload.
+- Local media studio for audio/video preview and microphone/camera recording, with a 5-minute/50 MB cap and no server upload. Logout/account switching also stops capture and clears local media previews.
 - Independent researcher, software-engineer and security-auditor role prompts with synthesis. These use the same configured model provider; this is not multi-vendor consensus.
 - FLUX.1 schnell image generation with an AI prompt-optimization pass and up to 8 generation steps.
 - Authenticated DuckDuckGo HTML web search with source links/snippets and a hashed-IP rate guard.
