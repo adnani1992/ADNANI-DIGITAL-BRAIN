@@ -22,7 +22,7 @@
 - User-managed memory create/list/search/delete API with delete control in the UI.
 - Health and model status endpoints.
 - OpenAI-compatible provider adapter and Workers AI adapter.
-- Request size limits, provider timeout, same-origin CORS policy, and fail-closed private routes.
+- Explicit authenticated-session validation, request size limits, provider timeout, same-origin CORS policy, and fail-closed private routes.
 
 ## Not yet delivered
 
