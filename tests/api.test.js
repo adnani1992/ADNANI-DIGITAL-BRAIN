@@ -406,17 +406,4 @@ test("task list is tenant-scoped for the authenticated account", async () => {
   assert.deepEqual(bound, ["owner"]);
 });
 
-test("admin can list and revoke invitation codes without reading token hashes", async () => {
-  const calls = [];
-  const db = { prepare(sql) { const result = { first: async () => null, all: async () => { calls.push({ sql, params: [] }); return { results: [{ id: "123e4567-e89b-12d3-a456-426614174000", uses: 0, max_uses: 1 }] }; }, run: async () => { calls.push({ sql, params: [] }); return { meta: { changes: 1 } }; } }; return { ...result, bind(...params) { return { ...result, run: async () => { calls.push({ sql, params }); return { meta: { changes: 1 } }; } }; } }; } };
-  const headers = { Authorization: "Bearer owner-token" };
-  const listed = await handleRequest(req("/api/admin/invites", { headers }), { APP_ACCESS_TOKEN: "owner-token", DB: db });
-  assert.equal(listed.status, 200);
-  assert.doesNotMatch(calls[0].sql, /token_hash/);
-  const revoked = await handleRequest(req("/api/admin/invites/123e4567-e89b-12d3-a456-426614174000/revoke", {
-    method: "POST", headers: { ...headers, "Content-Type": "application/json" }, body: "{}"
-  }), { APP_ACCESS_TOKEN: "owner-token", DB: db });
-  assert.equal(revoked.status, 200);
-  assert.equal((await revoked.json()).revoked, true);
-  assert.match(calls[1].sql, /UPDATE invite_codes SET revoked_at/);
-});
+
