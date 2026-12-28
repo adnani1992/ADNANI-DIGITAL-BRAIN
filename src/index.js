@@ -161,7 +161,7 @@ async function runConsensus(baseMessages, env) {
   if (successful.length < 2) throw new Error("برای رسیدن به جمع‌بندی چندعاملی، دست‌کم دو تحلیل مستقل لازم است.");
   const synthesis = await runModel([
     { role:"system", content:"You are the final chair of a multi-agent review. Reconcile the independent reports, point out disagreements, remove unsupported claims, and produce one clear Persian answer. Never pretend that the agents used different underlying model providers; they are independent role prompts." },
-    { role:"user", content:"Independent specialist reports:\\n" + successful.map(item => "["+item.role+"]\\n"+item.report).join("\\n\\n") + "\\n\\nProduce the final reconciled answer." }
+    { role:"user", content:"Independent specialist reports:\n" + successful.map(item => "["+item.role+"]\n"+item.report).join("\n\n") + "\n\nProduce the final reconciled answer." }
   ],env);
   return { text:synthesis.text, model:"ADNANI multi-agent consensus ("+successful.length+"/"+panel.length+" specialists + synthesis)" };
 }
