@@ -6,7 +6,10 @@ A Persian-first, modular digital assistant platform. This repository is independ
 
 - Cloudflare Worker API with a mobile-first Persian RTL interface.
 - D1 persistence for conversations, messages, memories, task records, hashed access-token rotation metadata, and hashed-IP rate-limit counters.
-- Bearer-token protection for private API routes.
+- Invite-based multi-user accounts with independent bearer sessions and server-enforced data ownership.
+- Admin-issued, hashed, expiring invitation codes; account suspension revokes active sessions.
+- Passwords are salted and hashed with PBKDF2-SHA-256; session tokens are stored only as SHA-256 digests.
+- Legacy owner data remains isolated under the owner account.
 - OpenAI-compatible model gateway with configurable provider URL/model; optional Workers AI adapter.
 - Specialist agent profiles with explicit roles and prompts.
 - Health, model, and agent discovery endpoints.
@@ -24,7 +27,7 @@ Cloudflare Worker
    |-- D1 -> conversations / messages / memories / tasks
 ```
 
-Heavy image/video/audio generation is intentionally separated into provider adapters and asynchronous workers in later phases. The first release does not pretend that those workloads run on the free Worker CPU.
+Heavy image/video/audio generation is intentionally separated into provider adapters and asynchronous workers in later phases. Heavy media inference remains subject to the configured provider's availability and free-tier quotas.
 
 ## Local checks
 
@@ -64,7 +67,12 @@ Never commit credentials. The public repository contains source code only.
 
 ## Security model
 
-- API routes that read or mutate user data require a bearer token.
+- User routes require a bearer session token; the legacy owner key remains the superadmin credential.
+- Each conversation and memory record is scoped to its owner in SQL queries. Existing records migrate to the owner account.
+- Invite codes are random, hashed at rest, expire, and have bounded uses. Registration is closed without a valid invite.
+- User passwords use PBKDF2-SHA-256 with a per-user random salt; raw passwords are never stored.
+- Sessions expire after 30 days; suspending a user revokes all their sessions.
+- Only the owner credential can rotate or change the global owner key. Regular users cannot alter global credentials.
 - The token is held in browser-tab memory and is not written to local storage. A user can rotate it in the UI; after rotation only a SHA-256 digest is stored in D1 and the previous token is rejected.
 - Health, model metadata, and public agent descriptions do not expose secrets or user data.
 - The model router sends conversation content only to the provider configured by the operator.
@@ -81,7 +89,13 @@ Never commit credentials. The public repository contains source code only.
 - `GET /api/agents`
 - `GET /api/auth/check` (authenticated)
 - `POST /api/chat`
-- `POST /api/auth/rotate` (authenticated, one-time token rotation)
+- `POST /api/auth/register` (invite code, username, password)
+- `POST /api/auth/login` (username/password, returns a 30-day session token)
+- `POST /api/auth/logout` (authenticated)
+- `POST /api/admin/invites` (admin only, returns a one-time display invitation code)
+- `GET /api/admin/users` (admin only)
+- `POST /api/admin/users/:id/status` (admin only; active or suspended)
+- `POST /api/auth/rotate` (owner only, one-time token rotation)
 - `POST /api/image` (authenticated FLUX image generation)
 - `GET /api/export` (authenticated, bounded JSON backup of conversations/messages/memories; reports truncation)
 - `GET /api/conversations`
@@ -91,7 +105,7 @@ Never commit credentials. The public repository contains source code only.
 - `GET /api/memory/search?q=...`
 - `DELETE /api/memory/:id`
 
-Authenticated endpoints expect `Authorization: Bearer <APP_ACCESS_TOKEN>`.
+Authenticated endpoints expect `Authorization: Bearer <session-or-owner-token>`. New users register only with an invitation code created by the owner account. The initial owner account continues to authenticate with the configured owner token.
 
 ## Deployment status
 
