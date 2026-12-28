@@ -165,7 +165,7 @@ async function handleApi(request, env) {
     const used=await db.prepare("UPDATE invite_codes SET uses=uses+1 WHERE id=? AND revoked_at IS NULL AND uses<max_uses AND expires_at>strftime('%Y-%m-%dT%H:%M:%fZ','now')").bind(invite.id).run();
     if (!used.meta?.changes) { await db.prepare("DELETE FROM users WHERE id=?").bind(userId).run(); return json({ error: "کد دعوت دیگر قابل استفاده نیست." }, 409); }
     const sessionToken=Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,"0")).join("");
-    await db.prepare("INSERT INTO user_sessions (id,user_id,token_hash,expires_at) VALUES (?,?,?,datetime('now','+30 days'))").bind(id(),userId,await sha256Hex(sessionToken)).run();
+    await db.prepare("INSERT INTO user_sessions (id,user_id,token_hash,expires_at) VALUES (?,?,?,strftime('%Y-%m-%dT%H:%M:%fZ','now','+30 days'))").bind(id(),userId,await sha256Hex(sessionToken)).run();
     return json({ authenticated:true,token:sessionToken,user:{id:userId,username,role:"user"},expiresInDays:30 },201);
   }
   if (request.method === "POST" && path === "/api/auth/login") {
@@ -189,7 +189,7 @@ async function handleApi(request, env) {
     const maxUses=Math.max(1,Math.min(100,Number(body.maxUses)||1));
     const days=Math.max(1,Math.min(90,Number(body.validDays)||7));
     const inviteCode=Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,"0")).join("");
-    await db.prepare("INSERT INTO invite_codes (id,token_hash,created_by,max_uses,uses,expires_at) VALUES (?,?,?,?,0,datetime('now',?))").bind(id(),await sha256Hex(inviteCode),userId,maxUses,"+"+days+" days").run();
+    await db.prepare("INSERT INTO invite_codes (id,token_hash,created_by,max_uses,uses,expires_at) VALUES (?,?,?,?,0,strftime('%Y-%m-%dT%H:%M:%fZ','now',?))").bind(id(),await sha256Hex(inviteCode),userId,maxUses,"+"+days+" days").run();
     return json({ inviteCode,maxUses,validDays:days,message:"کد دعوت ساخته شد. این کد فقط اکنون نمایش داده می‌شود." },201);
   }
   if (request.method === "GET" && path === "/api/admin/users") {
@@ -224,6 +224,7 @@ async function handleApi(request, env) {
     } catch { return json({ error: "تولید تصویر ناموفق بود یا سهمیه روزانه مدل تمام شده است." }, 502); }
   }
   if (request.method === "POST" && path === "/api/auth/change") {
+    if (!user.isOwner) return json({ error: "فقط مدیر اصلی می‌تواند کلید اصلی سرویس را تغییر دهد." }, 403);
     let body; try { body = await readJson(request); } catch (e) { return json({ error: e.message || "JSON نامعتبر است." }, 400); }
     const newToken = typeof body.newToken === "string" ? body.newToken : "";
     const confirmToken = typeof body.confirmToken === "string" ? body.confirmToken : "";
@@ -234,6 +235,7 @@ async function handleApi(request, env) {
     return json({ changed: true, message: "رمز جدید ثبت شد" });
   }
   if (request.method === "POST" && path === "/api/auth/rotate") {
+    if (!user.isOwner) return json({ error: "فقط مدیر اصلی می‌تواند کلید اصلی سرویس را تعویض کند." }, 403);
     let body; try { body = await readJson(request); } catch (e) { return json({ error: e.message || "JSON نامعتبر است." }, 400); }
     if (body.confirm !== "ROTATE_ACCESS_TOKEN") return json({ error: "تأیید تعویض کلید الزامی است." }, 400);
     const tokenBytes = crypto.getRandomValues(new Uint8Array(32));
@@ -249,8 +251,9 @@ async function handleApi(request, env) {
     const message = typeof body.message === "string" ? body.message.trim() : "";
     if (!message || message.length > 8000) return json({ error: "پیام باید بین ۱ تا ۸۰۰۰ نویسه باشد." }, 400);
     const agent = AGENTS.find(a => a.id === body.agentId) || AGENTS[0];
-    const conversationId = typeof body.conversationId === "string" && body.conversationId.length < 80 ? body.conversationId : id();
+    let conversationId = typeof body.conversationId === "string" && body.conversationId.length < 80 ? body.conversationId : id();
     const existing = await db.prepare("SELECT id FROM conversations WHERE id = ? AND user_id = ?").bind(conversationId,userId).first();
+    if (!existing && body.conversationId) conversationId = id();
     if (!existing) await db.prepare("INSERT INTO conversations (id,title,agent_id,user_id) VALUES (?,?,?,?)").bind(conversationId, message.slice(0, 72), agent.id,userId).run();
     await db.prepare("INSERT INTO messages (id,conversation_id,role,content) VALUES (?,?,?,?)").bind(id(), conversationId, "user", message).run();
     const prior = await db.prepare("SELECT role,content FROM messages WHERE conversation_id = ? ORDER BY created_at DESC LIMIT 20").bind(conversationId).all();
