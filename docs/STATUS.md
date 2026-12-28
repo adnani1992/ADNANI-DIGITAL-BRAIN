@@ -18,6 +18,7 @@
 - Tenant-scoped conversations, messages, memories, documents and tasks.
 - Owner/admin controls for user status and invitation creation, listing and revocation.
 - Persian browser voice input/output where supported by the browser.
+- Local media studio for audio/video preview and microphone/camera recording, with a 5-minute/50 MB cap and no server upload.
 - Independent researcher, software-engineer and security-auditor role prompts with synthesis. These use the same configured model provider; this is not multi-vendor consensus.
 - FLUX.1 schnell image generation with an AI prompt-optimization pass and up to 8 generation steps.
 - Authenticated DuckDuckGo HTML web search with source links/snippets and a hashed-IP rate guard.
@@ -56,8 +57,8 @@ This confirms the new account/document schema has not been applied to production
 ## Known limitations
 
 - PDF and DOCX text extraction are not implemented.
-- Server-side audio transcription and TTS are not implemented; voice currently depends on browser-native APIs.
-- Generative video is not implemented.
+- Server-side audio transcription and AI text-to-speech are not implemented; spoken chat currently depends on browser-native APIs.
+- The media studio records and previews local files, but AI generative video is not implemented.
 - Multi-agent mode is role-based orchestration through one configured model provider, not a five-vendor model panel.
 - Export is available; importing/restoring the JSON export through the application is not yet implemented.
 - Web search depends on DuckDuckGo HTML markup and availability; result snippets are not a guarantee of source accuracy.
