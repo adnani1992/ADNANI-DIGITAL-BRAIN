@@ -80,6 +80,13 @@ async function sha256Hex(value) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
   return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
 }
+async function consumeRateLimit(db, request, scope, limit, windowMs) {
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const key = await sha256Hex(scope + ":" + ip);
+  const windowStart = Math.floor(Date.now() / windowMs) * windowMs;
+  const row = await db.prepare("INSERT INTO rate_limits (key,window_start,count) VALUES (?,?,1) ON CONFLICT(key) DO UPDATE SET count = CASE WHEN rate_limits.window_start = excluded.window_start THEN rate_limits.count + 1 ELSE 1 END, window_start = excluded.window_start, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') RETURNING count").bind(key, windowStart).first();
+  return Number(row?.count || 0) <= limit;
+}
 async function authOk(request, env, db) {
   const header = request.headers.get("Authorization") || "";
   if (!header.startsWith("Bearer ")) return false;
@@ -130,6 +137,7 @@ async function handleApi(request, env) {
   if (!authenticated) return json({ error: "کلید دسترسی نامعتبر است." }, 401);
   if (request.method === "GET" && path === "/api/auth/check") return json({ authenticated: true });
   if (request.method === "POST" && path === "/api/image") {
+    if (!await consumeRateLimit(db, request, "image", 3, 60000)) return json({ error: "سقف تولید تصویر در هر دقیقه پر شده است. کمی بعد دوباره تلاش کنید." }, 429, { "retry-after": "60" });
     let body; try { body = await readJson(request); } catch (e) { return json({ error: e.message || "JSON نامعتبر است." }, 400); }
     const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
     if (!prompt || prompt.length > 1800) return json({ error: "توضیح تصویر باید بین ۱ تا ۱۸۰۰ نویسه باشد." }, 400);
@@ -151,6 +159,7 @@ async function handleApi(request, env) {
   }
 
   if (request.method === "POST" && path === "/api/chat") {
+    if (!await consumeRateLimit(db, request, "chat", 20, 60000)) return json({ error: "تعداد درخواست‌های چت بیش از حد مجاز است. یک دقیقه دیگر تلاش کنید." }, 429, { "retry-after": "60" });
     let body; try { body = await readJson(request); } catch (e) { return json({ error: e.message || "JSON نامعتبر است." }, 400); }
     const message = typeof body.message === "string" ? body.message.trim() : "";
     if (!message || message.length > 8000) return json({ error: "پیام باید بین ۱ تا ۸۰۰۰ نویسه باشد." }, 400);
