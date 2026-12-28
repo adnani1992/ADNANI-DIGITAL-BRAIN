@@ -108,3 +108,12 @@ test("conversation history endpoints require auth and return saved messages", as
   assert.equal(detail.status, 200);
   assert.equal(data.messages[0].content, "سلام");
 });
+
+test("auth check confirms a valid private token and rejects invalid credentials", async () => {
+  const db = {};
+  const valid = await handleRequest(req("/api/auth/check", { headers: { Authorization: "Bearer valid-token" } }), { APP_ACCESS_TOKEN: "valid-token", DB: db });
+  assert.equal(valid.status, 200);
+  assert.equal((await valid.json()).authenticated, true);
+  const invalid = await handleRequest(req("/api/auth/check", { headers: { Authorization: "Bearer wrong" } }), { APP_ACCESS_TOKEN: "valid-token", DB: db });
+  assert.equal(invalid.status, 401);
+});
