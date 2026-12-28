@@ -11,7 +11,9 @@ A Persian-first, modular digital assistant platform. This repository is independ
 - Passwords are salted and hashed with PBKDF2-SHA-256; session tokens are stored only as SHA-256 digests.
 - Legacy owner data remains isolated under the owner account.
 - OpenAI-compatible model gateway with configurable provider URL/model; optional Workers AI adapter.
-- Specialist agent profiles with explicit roles and prompts.
+- Specialist agent profiles plus optional real multi-agent consensus: researcher, software engineer, and security auditor analyze independently, followed by a synthesis pass.
+- Browser-native Persian voice input and spoken assistant replies where supported by the browser.
+- Image prompt optimization before FLUX.1 schnell generation, with style presets and up to 8 supported generation steps.
 - Health, model, and agent discovery endpoints.
 - GitHub Actions checks with Node's built-in test runner.
 
@@ -27,7 +29,7 @@ Cloudflare Worker
    |-- D1 -> conversations / messages / memories / tasks
 ```
 
-Heavy image/video/audio generation is intentionally separated into provider adapters and asynchronous workers in later phases. Heavy media inference remains subject to the configured provider's availability and free-tier quotas.
+Heavy image/video/audio generation is intentionally separated into provider adapters and asynchronous workers in later phases. Heavy media inference remains subject to the configured provider's availability and free-tier quotas. FLUX.1 schnell accepts a text prompt and up to 8 steps; the image prompt optimizer preserves the user's requested content and improves composition detail before generation.
 
 ## Local checks
 
