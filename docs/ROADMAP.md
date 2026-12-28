@@ -15,10 +15,11 @@
 ## Phase 2: Memory and conversations
 - [x] Conversation/message persistence
 - [x] Explicit user-managed memories
-- [x] Basic text search
+- [x] Basic text search and automatic lexical memory retrieval
 - [x] Conversation history list and restore UI
 - [ ] Conversation export
-- [ ] Memory lifecycle, retention, and deletion controls
+- [x] Memory deletion controls
+- [ ] Memory retention policy and semantic retrieval
 - [ ] Semantic retrieval when a suitable provider is configured
 
 ## Phase 3: Agent orchestration
@@ -36,7 +37,8 @@
 - [ ] Provider capability and cost registry
 
 ## Phase 5: Production hardening
-- [ ] Rate limits and abuse protection
+- [x] Fixed-window hashed-IP rate limits for chat and image generation
+- [ ] Broader abuse protection and account-level quotas
 - [x] One-time access-token rotation with SHA-256 digest storage
 - [ ] Observability, alerts, and audit events
 - [ ] Backup and restore drill
