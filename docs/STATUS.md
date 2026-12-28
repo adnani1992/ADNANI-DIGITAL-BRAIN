@@ -8,6 +8,8 @@
 - Production D1: dedicated EU database `adnani-digital-brain-db`.
 - Development branch: `feature/full-capabilities-free-first`.
 - Pull request: #7, intentionally kept as draft.
+- Latest production deployment observed read-only: deployment `f8ef3bb9-f24e-46bf-a0b0-9ae48624da54`, active version `ef93638c-2855-4df2-97be-a6b0580de4fc` at 100% traffic (2026-12-28 23:04 UTC).
+- Cloudflare Worker settings show the expected `DB`, `AI`, `APP_ACCESS_TOKEN`, `MODEL_PROVIDER`, and `WORKERS_AI_MODEL` bindings. The observability settings were not enabled in the inspected configuration.
 - Production Worker and production D1 were not modified by the feature work.
 
 ## Implemented on the feature branch
