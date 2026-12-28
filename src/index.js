@@ -133,7 +133,7 @@ async function handleApi(request, env) {
     const result = await db.prepare("SELECT id,title,agent_id,updated_at FROM conversations ORDER BY updated_at DESC LIMIT 50").all();
     return json({ conversations: result.results || [] });
   }
-  const conversationMatch = path.match(/^\\/api\\/conversations\\/([0-9a-f-]{36})$/i);
+  const conversationMatch = path.match(/^\/api\/conversations\/([0-9a-f-]{36})$/i);
   if (request.method === "GET" && conversationMatch) {
     const conversation = await db.prepare("SELECT id,title,agent_id FROM conversations WHERE id = ?").bind(conversationMatch[1]).first();
     if (!conversation) return json({ error: "گفتگو پیدا نشد." }, 404);
