@@ -5,15 +5,18 @@ A Persian-first, modular digital assistant platform. This repository is independ
 ## Current implementation
 
 - Cloudflare Worker API with a mobile-first Persian RTL interface.
-- D1 persistence for conversations, messages, memories, task records, hashed access-token rotation metadata, and hashed-IP rate-limit counters.
+- D1 persistence for conversations, messages, memories, per-user text documents, project tasks, hashed access-token rotation metadata, and hashed-IP rate-limit counters.
 - Invite-based multi-user accounts with independent bearer sessions and server-enforced data ownership.
-- Admin-issued, hashed, expiring invitation codes; account suspension revokes active sessions.
+- Admin-issued, hashed, expiring invitation codes with listing and revocation; account suspension revokes active sessions.
 - Passwords are salted and hashed with PBKDF2-SHA-256; session tokens are stored only as SHA-256 digests.
 - Legacy owner data remains isolated under the owner account.
 - OpenAI-compatible model gateway with configurable provider URL/model; optional Workers AI adapter.
 - Specialist agent profiles plus optional real multi-agent consensus: researcher, software engineer, and security auditor analyze independently, followed by a synthesis pass.
 - Browser-native Persian voice input and spoken assistant replies where supported by the browser.
 - Image prompt optimization before FLUX.1 schnell generation, with style presets and up to 8 supported generation steps.
+- Live web search adapter using DuckDuckGo HTML results, with source URLs and snippets; external availability is not guaranteed.
+- Per-user text document library for TXT, Markdown, CSV, JSON, and XML (up to 50 KB per document and 50 documents per account), including a one-tap handoff to assistant analysis.
+- Per-user project task tracking with create, list, status update, and delete operations.
 - Health, model, and agent discovery endpoints.
 - GitHub Actions checks with Node's built-in test runner.
 
@@ -26,7 +29,8 @@ Cloudflare Worker
    |-- static Persian UI
    |-- authenticated JSON API
    |-- model router -> configured model provider
-   |-- D1 -> conversations / messages / memories / tasks
+   |-- D1 -> conversations / messages / memories / documents / tasks
+   |-- Web search -> DuckDuckGo HTML results
 ```
 
 Heavy image/video/audio generation is intentionally separated into provider adapters and asynchronous workers in later phases. Heavy media inference remains subject to the configured provider's availability and free-tier quotas. FLUX.1 schnell accepts a text prompt and up to 8 steps; the image prompt optimizer preserves the user's requested content and improves composition detail before generation.
@@ -78,7 +82,7 @@ Never commit credentials. The public repository contains source code only.
 - The token is held in browser-tab memory and is not written to local storage. A user can rotate it in the UI; after rotation only a SHA-256 digest is stored in D1 and the previous token is rejected.
 - Health, model metadata, and public agent descriptions do not expose secrets or user data.
 - The model router sends conversation content only to the provider configured by the operator.
-- Image generation uses the Cloudflare-hosted FLUX.1 schnell model through the Workers AI binding; generation is authenticated, prompt length is bounded, and requests are rate-limited.
+- Image generation uses the Cloudflare-hosted FLUX.1 schnell model through the Workers AI binding; generation is authenticated and prompt length is bounded. It has no artificial application-level per-minute cap; provider quotas still apply.
 - Chat and image generation have no artificial per-user application quota; provider-side free-tier allowances, model availability, and abuse-prevention controls still apply.
 - Browser-native speech recognition and speech synthesis provide Persian voice input and spoken assistant replies where the user's browser supports them.
 - Workers AI includes 10,000 Neurons per day on the Free plan. Usage beyond that daily allocation is unavailable on Workers Free; paid usage is billed separately. Model costs differ.
@@ -96,11 +100,14 @@ Never commit credentials. The public repository contains source code only.
 - `POST /api/auth/login` (username/password, returns a 30-day session token)
 - `POST /api/auth/logout` (authenticated)
 - `POST /api/admin/invites` (admin only, returns a one-time display invitation code)
+- `GET /api/admin/invites` and `POST /api/admin/invites/:id/revoke` (admin only)
 - `GET /api/admin/users` (admin only)
 - `POST /api/admin/users/:id/status` (admin only; active or suspended)
 - `POST /api/auth/rotate` (owner only, one-time token rotation)
 - `POST /api/image` (authenticated FLUX image generation)
-- `GET /api/export` (authenticated, bounded JSON backup of conversations/messages/memories; reports truncation)
+- `GET /api/export` (authenticated, bounded JSON backup of conversations/messages/memories/documents/tasks; reports truncation)
+- `GET|POST /api/documents`, `GET|DELETE /api/documents/:id` (authenticated, tenant-scoped text document library)
+- `GET|POST /api/tasks`, `POST|DELETE /api/tasks/:id` (authenticated, tenant-scoped project tasks)
 - `GET /api/conversations`
 - `GET /api/conversations/:id`
 - `GET /api/memory`
@@ -115,7 +122,7 @@ Authenticated endpoints expect `Authorization: Bearer <session-or-owner-token>`.
 Source and database schema are the first delivery milestone. A deployed URL is only considered live after the Worker upload, binding verification, secret configuration, and HTTP smoke tests all succeed. Free-tier quotas and third-party model API pricing are controlled by their respective providers.
 
 
-Latest feature-branch CI scope: multi-user isolation, Persian browser voice, optimized image generation, and specialist consensus mode.
+Latest feature-branch CI scope: multi-user isolation, Persian browser voice, optimized image generation, specialist consensus mode, web search, document and task APIs, invitation revocation, complete user export, and SQLite migration smoke tests.
 
 
 ## Added in feature branch 0.3.0
