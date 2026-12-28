@@ -16,7 +16,8 @@
 - [x] Conversation/message persistence
 - [x] Explicit user-managed memories
 - [x] Basic text search
-- [ ] Conversation history UI and export
+- [x] Conversation history list and restore UI
+- [ ] Conversation export
 - [ ] Memory lifecycle, retention, and deletion controls
 - [ ] Semantic retrieval when a suitable provider is configured
 
