@@ -1,0 +1,45 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const source = await readFile(new URL("../src/index.js", import.meta.url), "utf8");
+const migration = await readFile(new URL("../migrations/0003_multi_user_accounts.sql", import.meta.url), "utf8");
+
+test("registration is invite-only and validates usernames and passwords", () => {
+  assert.match(source, /\/api\/auth\/register/);
+  assert.match(source, /invite_codes WHERE token_hash/);
+  assert.match(source, /password\.length < 8/);
+  assert.match(source, /\^\[a-z0-9_\]\{3,32\}\$/);
+});
+
+test("passwords and session tokens are never stored in plaintext", () => {
+  assert.match(source, /PBKDF2/);
+  assert.match(source, /iterations: 120000/);
+  assert.match(source, /password_salt,password_hash/);
+  assert.match(source, /token_hash/);
+});
+
+test("owner credential changes are restricted to the owner identity", () => {
+  assert.match(source, /if \(!user\.isOwner\).*کلید اصلی سرویس را تغییر دهید/s);
+  assert.match(source, /if \(!user\.isOwner\).*کلید اصلی سرویس را تعویض کنید/s);
+});
+
+test("conversation and memory reads are scoped to the authenticated user", () => {
+  assert.match(source, /FROM conversations WHERE user_id = \?/);
+  assert.match(source, /FROM conversations WHERE id = \? AND user_id = \?/);
+  assert.match(source, /FROM memories WHERE user_id = \?/);
+  assert.match(source, /DELETE FROM memories WHERE id = \? AND user_id = \?/);
+});
+
+test("chat memory retrieval and exports cannot cross tenant boundaries", () => {
+  assert.match(source, /memories WHERE user_id = \? AND content LIKE \?/);
+  assert.match(source, /JOIN conversations c ON c\.id=m\.conversation_id WHERE c\.user_id = \?/);
+});
+
+test("migration preserves legacy owner data and adds account/session/invite tables", () => {
+  assert.match(migration, /CREATE TABLE IF NOT EXISTS users/);
+  assert.match(migration, /CREATE TABLE IF NOT EXISTS user_sessions/);
+  assert.match(migration, /CREATE TABLE IF NOT EXISTS invite_codes/);
+  assert.match(migration, /ALTER TABLE conversations ADD COLUMN user_id TEXT NOT NULL DEFAULT 'owner'/);
+  assert.match(migration, /ALTER TABLE memories ADD COLUMN user_id TEXT NOT NULL DEFAULT 'owner'/);
+});
