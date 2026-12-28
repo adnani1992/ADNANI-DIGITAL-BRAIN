@@ -393,7 +393,8 @@ test("document creation validates and stores the current tenant ID", async () =>
   assert.equal(res.status, 201);
   assert.equal(data.saved, true);
   assert.match(calls[0].sql, /INSERT INTO documents\(id,user_id/);
-  assert.equal(calls[0].params[1], "owner");\n  assert.equal(calls[0].params[4], "  private notes  ");
+  assert.equal(calls[0].params[1], "owner");
+  assert.equal(calls[0].params[4], "  private notes  ");
 });
 
 test("task list is tenant-scoped for the authenticated account", async () => {
