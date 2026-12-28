@@ -32,7 +32,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:0 12px 22px}@
 <body>
 <header><div><div class="brand">🧠 ADNANI DIGITAL BRAIN</div><div class="sub">مغز دیجیتال چندعاملی، فارسی و توسعه‌پذیر</div></div><div class="status" id="status">در حال بررسی...</div></header>
 <main>
-<section class="panel"><label for="token">کلید دسترسی خصوصی</label><div class="row"><input id="token" type="password" autocomplete="off" placeholder="APP_ACCESS_TOKEN را وارد کنید"><button id="connect">اتصال</button></div><div class="muted">کلید فقط در حافظه همین زبانه نگهداری می‌شود و در مرورگر ذخیره دائمی نمی‌شود.</div></section>
+<section class="panel"><label for="token">کلید دسترسی خصوصی</label><div class="row"><input id="token" type="password" autocomplete="off" placeholder="APP_ACCESS_TOKEN را وارد کنید"><button id="connect">اتصال</button></div><div class="muted">کلید فقط در حافظه همین زبانه نگهداری می‌شود و در مرورگر ذخیره دائمی نمی‌شود.</div><div class="row" style="margin-top:10px"><button id="rotateToken">تعویض کلید دسترسی</button><input id="newToken" readonly hidden aria-label="کلید جدید"><button id="copyNewToken" hidden>کپی کلید جدید</button></div><div class="muted" id="rotateHelp">پس از تعویض، کلید قبلی بلافاصله از اعتبار می‌افتد. کلید تازه را در جای امن نگهداری کنید.</div></section>
 <section class="panel"><div class="row"><div style="flex:1"><label for="agent">عامل تخصصی</label><select id="agent"><option value="general">دستیار عمومی</option></select></div><button id="history">تاریخچه</button><button id="newchat">گفتگوی تازه</button></div><div id="historyList" class="memory-list" style="margin:10px 0"></div>
 <div id="chat" aria-live="polite"><div class="msg assistant">سلام! من هسته اولیه ADNANI DIGITAL BRAIN هستم. برای شروع، کلید دسترسی را وارد و متصل کنید.</div></div>
 <div class="composer"><textarea id="prompt" maxlength="8000" placeholder="پیام خود را بنویسید..."></textarea><div class="row"><button class="primary" id="send" style="flex:1">ارسال پیام</button><span class="muted" id="notice">آماده اتصال</span></div></div></section>
@@ -43,11 +43,12 @@ let accessToken="",conversationId=null,busy=false;const $=id=>document.getElemen
 function say(text,role="assistant"){const el=document.createElement("div");el.className="msg "+role;el.textContent=text;$("chat").appendChild(el);$("chat").scrollTop=$("chat").scrollHeight}
 function notice(t){$("notice").textContent=t}
 async function api(path,options={}){const headers={...(options.headers||{})};if(accessToken)headers.Authorization="Bearer "+accessToken;if(options.body)headers["Content-Type"]="application/json";const res=await fetch(path,{...options,headers});const data=await res.json().catch(()=>({error:"پاسخ نامعتبر سرور"}));if(!res.ok)throw new Error(data.error||("HTTP "+res.status));return data}
+async function rotateAccessToken(){if(!accessToken){notice("ابتدا با کلید فعلی متصل شوید.");return}if(!confirm("کلید فعلی باطل و یک کلید تازه ساخته شود؟"))return;try{const data=await api("/api/auth/rotate",{method:"POST",body:JSON.stringify({confirm:"ROTATE_ACCESS_TOKEN"})});accessToken=data.token;$("token").value="";$("newToken").value=data.token;$("newToken").hidden=false;$("copyNewToken").hidden=false;$("status").textContent="کلید جدید فعال شد";notice("کلید قبلی باطل شد. کلید تازه را کپی و در جای امن ذخیره کنید.");}catch(e){notice(e.message)}}
 async function connect(){accessToken=$("token").value.trim();if(!accessToken){notice("کلید دسترسی را وارد کنید.");return}try{const [auth,agents,health]=await Promise.all([api("/api/auth/check"),api("/api/agents"),api("/api/health")]);$("agent").replaceChildren(...agents.agents.map(a=>{const o=document.createElement("option");o.value=a.id;o.textContent=a.name;return o}));$("status").textContent=health.modelConfigured?"متصل · مدل آماده":"متصل · مدل تنظیم نشده";notice("اتصال برقرار شد.");await loadMemories()}catch(e){accessToken="";$("status").textContent="اتصال ناموفق";notice(e.message)}}
 async function send(){if(busy)return;const message=$("prompt").value.trim();if(!message)return;if(!accessToken){notice("ابتدا اتصال را برقرار کنید.");return}busy=true;$("send").disabled=true;$("prompt").value="";say(message,"user");notice("در حال دریافت پاسخ...");try{const data=await api("/api/chat",{method:"POST",body:JSON.stringify({message,conversationId,agentId:$("agent").value})});conversationId=data.conversationId;say(data.reply,"assistant");notice("پاسخ دریافت شد · "+data.model)}catch(e){say("خطا: "+e.message,"assistant");notice(e.message)}finally{busy=false;$("send").disabled=false}}
 async function loadMemories(){try{const data=await api("/api/memory");$("memories").replaceChildren(...data.memories.map(m=>{const el=document.createElement("div");el.className="memory";const t=document.createElement("span");t.textContent="["+m.category+"] "+m.content;const b=document.createElement("button");b.textContent="حذف";b.addEventListener("click",async()=>{try{await api("/api/memory/"+m.id,{method:"DELETE"});await loadMemories()}catch(e){notice(e.message)}});el.append(t,b);return el}));if(!data.memories.length){const el=document.createElement("div");el.className="muted";el.textContent="هنوز یادداشتی ذخیره نشده است.";$("memories").appendChild(el)}}catch(e){notice(e.message)}}
 async function loadHistory(){try{const data=await api("/api/conversations");const items=data.conversations.map(c=>{const b=document.createElement("button");b.textContent=c.title||"گفتگو";b.addEventListener("click",async()=>{try{const d=await api("/api/conversations/"+encodeURIComponent(c.id));conversationId=c.id;$("chat").replaceChildren();for(const m of d.messages)say(m.content,m.role==="user"?"user":"assistant");notice("گفتگو بارگذاری شد.")}catch(e){notice(e.message)}});return b});$("historyList").replaceChildren(...items);if(!items.length){const e=document.createElement("div");e.className="muted";e.textContent="گفتگویی ثبت نشده است.";$("historyList").replaceChildren(e)}}catch(e){notice(e.message)}}
-$("connect").addEventListener("click",connect);$("history").addEventListener("click",loadHistory);$("send").addEventListener("click",send);$("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});$("newchat").addEventListener("click",()=>{conversationId=null;$("chat").replaceChildren();say("گفتگوی تازه آماده است.")});$("refreshMemory").addEventListener("click",loadMemories);$("saveMemory").addEventListener("click",async()=>{const content=$("memoryText").value.trim();if(!content)return;try{await api("/api/memory",{method:"POST",body:JSON.stringify({content,category:"general"})});$("memoryText").value="";await loadMemories();notice("یادداشت ذخیره شد.")}catch(e){notice(e.message)}});
+$("connect").addEventListener("click",connect);$("rotateToken").addEventListener("click",rotateAccessToken);$("copyNewToken").addEventListener("click",async()=>{const v=$("newToken").value;try{await navigator.clipboard.writeText(v);notice("کلید جدید کپی شد.")}catch{$("newToken").focus();$("newToken").select();notice("کلید را انتخاب و کپی کنید.")}});$("history").addEventListener("click",loadHistory);$("send").addEventListener("click",send);$("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});$("newchat").addEventListener("click",()=>{conversationId=null;$("chat").replaceChildren();say("گفتگوی تازه آماده است.")});$("refreshMemory").addEventListener("click",loadMemories);$("saveMemory").addEventListener("click",async()=>{const content=$("memoryText").value.trim();if(!content)return;try{await api("/api/memory",{method:"POST",body:JSON.stringify({content,category:"general"})});$("memoryText").value="";await loadMemories();notice("یادداشت ذخیره شد.")}catch(e){notice(e.message)}});
 fetch("/api/health").then(r=>r.json()).then(h=>{$("status").textContent=h.authConfigured?"سرویس آماده اتصال":"نیازمند تنظیم کلید"}).catch(()=>$("status").textContent="وضعیت نامشخص");
 </script></body></html>`;
 
@@ -73,9 +74,17 @@ async function readJson(request) {
   return JSON.parse(text || "{}");
 }
 function id() { return crypto.randomUUID(); }
-function authOk(request, env) {
-  const token = env.APP_ACCESS_TOKEN, header = request.headers.get("Authorization") || "";
-  return Boolean(token && header.startsWith("Bearer ") && secureEqual(header.slice(7), token));
+async function sha256Hex(value) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+}
+async function authOk(request, env, db) {
+  const header = request.headers.get("Authorization") || "";
+  if (!header.startsWith("Bearer ")) return false;
+  const candidate = header.slice(7);
+  const stored = await db.prepare("SELECT value FROM app_settings WHERE key = ?").bind("access_token_sha256").first();
+  if (stored?.value) return secureEqual(await sha256Hex(candidate), stored.value);
+  return Boolean(env.APP_ACCESS_TOKEN && secureEqual(candidate, env.APP_ACCESS_TOKEN));
 }
 function requireDb(env) { if (!env.DB) throw new Error("اتصال پایگاه داده تنظیم نشده است."); return env.DB; }
 async function runModel(messages, env) {
@@ -108,9 +117,19 @@ async function handleApi(request, env) {
   if (request.method === "GET" && path === "/api/models") return json({ provider: env.MODEL_PROVIDER || "openai-compatible", model: env.MODEL_NAME || (env.MODEL_PROVIDER === "workers-ai" ? env.WORKERS_AI_MODEL || "@cf/meta/llama-3.1-8b-instruct" : "gpt-4o-mini"), configured: Boolean(env.MODEL_API_KEY || (env.MODEL_PROVIDER === "workers-ai" && env.AI)) });
   if (request.method === "GET" && path === "/api/agents") return json({ agents: AGENTS.map(({ id, name, description }) => ({ id, name, description })) });
   if (!env.APP_ACCESS_TOKEN) return json({ error: "سرویس هنوز کلید دسترسی خصوصی ندارد. مدیر باید APP_ACCESS_TOKEN را در تنظیمات Worker تعریف کند." }, 503);
-  if (!authOk(request, env)) return json({ error: "کلید دسترسی نامعتبر است." }, 401);
   let db; try { db = requireDb(env); } catch (e) { return json({ error: e.message }, 503); }
+  let authenticated = false; try { authenticated = await authOk(request, env, db); } catch { return json({ error: "بررسی مجوز دسترسی ناموفق بود." }, 503); }
+  if (!authenticated) return json({ error: "کلید دسترسی نامعتبر است." }, 401);
   if (request.method === "GET" && path === "/api/auth/check") return json({ authenticated: true });
+  if (request.method === "POST" && path === "/api/auth/rotate") {
+    let body; try { body = await readJson(request); } catch (e) { return json({ error: e.message || "JSON نامعتبر است." }, 400); }
+    if (body.confirm !== "ROTATE_ACCESS_TOKEN") return json({ error: "تأیید تعویض کلید الزامی است." }, 400);
+    const tokenBytes = crypto.getRandomValues(new Uint8Array(32));
+    const newToken = Array.from(tokenBytes, b => b.toString(16).padStart(2, "0")).join("");
+    const digest = await sha256Hex(newToken);
+    await db.prepare("INSERT INTO app_settings (key,value,updated_at) VALUES (?,?,strftime('%Y-%m-%dT%H:%M:%fZ','now')) ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=excluded.updated_at").bind("access_token_sha256", digest).run();
+    return json({ rotated: true, token: newToken, message: "کلید قبلی باطل شد. این کلید فقط یک‌بار نمایش داده می‌شود." });
+  }
 
   if (request.method === "POST" && path === "/api/chat") {
     let body; try { body = await readJson(request); } catch (e) { return json({ error: e.message || "JSON نامعتبر است." }, 400); }
