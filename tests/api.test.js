@@ -477,7 +477,7 @@ test("document upload accepts newline-heavy valid files within the 50 KB file li
     first: async () => sql.includes("COUNT(*)") ? { n: 0 } : null,
     run: async () => { inserted = params; return { success: true }; }
   }; } }; } };
-  const content = "\\n".repeat(40000) + "x";
+  const content = "\n".repeat(40000) + "x";
   const res = await handleRequest(req("/api/documents", {
     method: "POST",
     headers: { Authorization: "Bearer owner-token", "Content-Type": "application/json" },
