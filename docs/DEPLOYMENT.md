@@ -48,9 +48,9 @@ A dedicated free-tier staging Worker and D1 database have been created separatel
 - D1: `adnani-digital-brain-staging` (EU jurisdiction, EEUR)
 - D1 migrations 0001–0004 applied and schema verified.
 - Worker observability, logs and traces enabled; preview URLs disabled.
-- A staging-only `APP_ACCESS_TOKEN` still needs to be configured. Never copy the production token into staging.
+- A newly generated staging-only `APP_ACCESS_TOKEN` is configured in Cloudflare secret storage. It is not committed to GitHub and is not the production secret.
 
-- Run authenticated multi-user and provider smoke tests after configuring that staging-only secret. Never bind a staging Worker to the production D1 database.
+- Use the staging-only owner key delivered separately to the project owner; run authenticated multi-user and provider smoke tests. Never bind a staging Worker to the production D1 database.
 - Use a separate staging Worker name and a separately generated staging-only owner secret.
 - Do not copy real user conversations or production secrets into staging.
 - Run browser tests for registration/login/logout, invitations, user suspension, tenant isolation, export, document operations, task operations and image/chat flows.
