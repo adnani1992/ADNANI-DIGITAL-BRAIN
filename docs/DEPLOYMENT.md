@@ -41,9 +41,16 @@ Do not apply these migrations to production until a staging test and backup/rest
 
 ## Staging requirements
 
-No dedicated staging Worker or D1 database for this project currently exists in the Cloudflare account. The similarly named staging resources belong to other projects and must not be reused.
+A dedicated free-tier staging Worker and D1 database have been created separately from production:
 
-- Create a separate staging Worker and D1 database only after explicit approval. Never bind a staging Worker to the production D1 database.
+- Worker: `adnani-digital-brain-staging`
+- URL: `https://adnani-digital-brain-staging.tir140412.workers.dev`
+- D1: `adnani-digital-brain-staging` (EU jurisdiction, EEUR)
+- D1 migrations 0001–0004 applied and schema verified.
+- Worker observability, logs and traces enabled; preview URLs disabled.
+- A staging-only `APP_ACCESS_TOKEN` still needs to be configured. Never copy the production token into staging.
+
+- Run authenticated multi-user and provider smoke tests after configuring that staging-only secret. Never bind a staging Worker to the production D1 database.
 - Use a separate staging Worker name and a separately generated staging-only owner secret.
 - Do not copy real user conversations or production secrets into staging.
 - Run browser tests for registration/login/logout, invitations, user suspension, tenant isolation, export, document operations, task operations and image/chat flows.
