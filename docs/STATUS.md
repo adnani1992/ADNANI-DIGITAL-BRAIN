@@ -18,8 +18,7 @@
 - Tenant-scoped conversations, messages, memories, documents and tasks.
 - Owner/admin controls for user status and invitation creation, listing and revocation.
 - Persian browser voice input/output where supported by the browser.
-- Local audio/video studio: audio/video file preview, microphone/camera recording, downloadable WebM/compatible browser output, maximum five minutes and 50 MB; no media upload to the Worker. Logout/account switch stops active capture and clears local media URLs.
-- Local media studio for audio/video preview and microphone/camera recording, with a 5-minute/50 MB cap and no server upload. Logout/account switching also stops capture and clears local media previews.
+- Local audio/video studio: audio/video file preview (maximum 200 MB), microphone/camera recording, local download, five-minute/50 MB recording caps, and automatic stop/cleanup when the page is hidden, closed, or the user logs out. Media is not uploaded to the Worker.
 - Independent researcher, software-engineer and security-auditor role prompts with synthesis. These use the same configured model provider; this is not multi-vendor consensus.
 - FLUX.1 schnell image generation with an AI prompt-optimization pass and up to 8 generation steps.
 - Authenticated DuckDuckGo HTML web search with source links/snippets and a hashed-IP rate guard.
@@ -30,12 +29,12 @@
 
 ## Automated verification
 
-- Latest verified feature head: `6ab148b783917e7a47e622ba6c9004da329433ff`.
-- GitHub Actions run `52412561508` completed successfully: `npm run check`, `npm test` (47 passed, 0 failed), and `python3 tests/migration_smoke.py` all passed.
+- Latest verified feature head: `94db614e24cb7fcdda0afef63f2b129ca1475373`.
+- GitHub Actions run `52413029366` completed successfully: `npm run check`, `npm test` (47 passed, 0 failed), and `python3 tests/migration_smoke.py` all passed.
+- The latest run includes media preview validation, recording caps, page-hidden/page-close capture cleanup, web-search parsing, document/task tenant checks, authentication and CSP tests.
 - Tests include local media UI/recording bounds, web-search parsing, document API limits and tenant ownership, task ownership, auth and CSP checks.
 - The migration smoke test runs all four SQL migrations against a fresh SQLite database.
 - Verification is automated source/API mock testing and a fresh SQLite migration test; it does not replace real browser and remote Cloudflare staging tests.
-- Tests are primarily source/API mock tests plus a fresh SQLite migration test. They do not replace a real browser session or a remote Cloudflare staging test.
 
 ## Live production database inspection (read-only)
 
